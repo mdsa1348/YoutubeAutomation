@@ -2516,7 +2516,11 @@
             </label>
           </div>
           <div class="form-group mb-2">
-            <label class="form-label text-xs">File Path or Name</label>
+            <div class="flex justify-between items-center mb-1">
+              <label class="form-label text-xs mb-0">File Path or Name</label>
+              <button type="button" class="btn-xs btn-outline" onclick="document.getElementById('track1FileInput').click()" style="padding:2px 8px;font-size:0.72rem;cursor:pointer">📂 Browse Video</button>
+            </div>
+            <input type="file" id="track1FileInput" accept="video/*" style="display:none" onchange="handleSingleSlotFile(event, 1)" />
             <input type="text" id="track1File" class="input-field text-xs" value="intro_branding.mp4" oninput="updateStudioState()" placeholder="C:\videos\intro.mp4" />
           </div>
           <div class="flex gap-2">
@@ -2544,7 +2548,11 @@
             </label>
           </div>
           <div class="form-group mb-2">
-            <label class="form-label text-xs">File Path or Name</label>
+            <div class="flex justify-between items-center mb-1">
+              <label class="form-label text-xs mb-0">File Path or Name</label>
+              <button type="button" class="btn-xs btn-outline" onclick="document.getElementById('track2FileInput').click()" style="padding:2px 8px;font-size:0.72rem;cursor:pointer">📂 Browse Video</button>
+            </div>
+            <input type="file" id="track2FileInput" accept="video/*" style="display:none" onchange="handleSingleSlotFile(event, 2)" />
             <input type="text" id="track2File" class="input-field text-xs" value="natok_episode_02.mp4" oninput="updateStudioState()" placeholder="C:\videos\movie.mp4" />
           </div>
           <div class="flex gap-2 mb-2">
@@ -2605,7 +2613,11 @@
             </label>
           </div>
           <div class="form-group mb-2">
-            <label class="form-label text-xs">File Path or Name</label>
+            <div class="flex justify-between items-center mb-1">
+              <label class="form-label text-xs mb-0">File Path or Name</label>
+              <button type="button" class="btn-xs btn-outline" onclick="document.getElementById('track3FileInput').click()" style="padding:2px 8px;font-size:0.72rem;cursor:pointer">📂 Browse Video</button>
+            </div>
+            <input type="file" id="track3FileInput" accept="video/*" style="display:none" onchange="handleSingleSlotFile(event, 3)" />
             <input type="text" id="track3File" class="input-field text-xs" value="pubg_tdm_loop_22m.mp4" oninput="updateStudioState()" placeholder="C:\videos\gameplay_loop.mp4" />
           </div>
           <div class="flex gap-2">
@@ -2809,6 +2821,96 @@
               <span><strong>Instant Clean Abort:</strong> If claimed in Unlisted mode, delete immediately with 0 channel strikes.</span>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HARDWARE ACCELERATION & 1-CLICK RENDER EXECUTION -->
+  <div class="card mb-4" style="background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(99,102,241,0.08));border:1px solid rgba(16,185,129,0.3)">
+    <div class="card-header">
+      <div class="flex items-center gap-2">
+        <span style="font-size:1.3rem">⚡</span>
+        <div>
+          <h2 class="card-title">Hardware Acceleration & 1-Click Execution</h2>
+          <p class="text-xs text-muted mb-0">Renders full 25–30 min Natoks fast without freezing your CPU</p>
+        </div>
+      </div>
+      <span class="badge badge-green font-mono text-xs" id="studioHwBadge">⚡ Intel QuickSync Ready</span>
+    </div>
+    <div class="card-body">
+      <div class="grid-split-2 mb-3">
+        <div>
+          <label class="form-label text-xs font-bold text-bright mb-1">Select Video Encoder Engine:</label>
+          <select id="studioHwAccelSelect" class="select-field text-xs mb-2" onchange="updateStudioState()">
+            <option value="qsv" selected>⚡ Intel QuickSync (h264_qsv) — Recommended for your i3 CPU (Fast, Cool, 5-7 mins)</option>
+            <option value="ultrafast">🚀 Ultra-Fast CPU (libx264 -preset ultrafast -threads 3) (10-14 mins)</option>
+            <option value="amf">⚡ AMD AMF (h264_amf) (Hardware Accelerated)</option>
+            <option value="fast">💻 Standard CPU (libx264 -preset fast -threads 3)</option>
+          </select>
+          <div class="text-xs text-muted">
+            🛡️ <strong>Laptop Protection:</strong> QuickSync uses your processor's built-in media engine. CPU cores stay cool, and you can keep browsing or working while rendering.
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label text-xs font-bold text-bright mb-1">Tail Video Merging Mode:</label>
+          <div class="card p-2 text-xs" style="background:var(--bg-input);border:1px solid var(--border)">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-green font-bold">✓ Lossless Stream Copy (-c copy)</span>
+              <span class="badge badge-green text-xs">5 Seconds</span>
+            </div>
+            <p class="text-xs text-muted mb-0">
+              Only the 25-min Natok gets modified with anti-copyright alterations. Your 10/20-min gameplay tail is appended losslessly in ~5 seconds with 0% CPU overhead!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXECUTE BUTTON -->
+      <div class="flex gap-2 items-center wrap mb-3">
+        <button class="btn-primary btn-lg flex-1" id="btnExecuteStudio" onclick="executeStudioRender()" style="font-size:1.05rem;padding:12px 20px">
+          <span id="studioRunBtnIcon">⚡</span> <span id="studioRunBtnText">Start Anti-Copyright Processing & Tail Merge</span>
+        </button>
+        <button class="btn-outline btn-lg" onclick="exportStudioBatch()" title="Download batch script to run via CMD">
+          💾 Export .BAT
+        </button>
+      </div>
+
+      <!-- LIVE PROGRESS CONTAINER -->
+      <div id="studioProgressWrap" style="display:none;background:var(--bg-input);padding:14px;border-radius:var(--radius-sm);border:1px solid rgba(99,102,241,0.3)" class="mb-3">
+        <div class="flex justify-between items-center mb-1">
+          <span class="text-xs font-bold text-bright" id="studioProgressStepText">⏳ [Step 1/2] Processing Natok (Zoom, Pitch, Color, FPS)...</span>
+          <div class="flex items-center gap-2">
+            <span class="badge badge-purple text-xs font-mono" id="studioProgressEtaBadge" style="display:none">ETA: Calculating...</span>
+            <span class="text-xs font-mono font-bold text-cyan" id="studioProgressPercent">0%</span>
+          </div>
+        </div>
+        <div class="lvc-progress-bar-wrap" style="margin:8px 0 10px;height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden">
+          <div class="lvc-progress-bar-fill" id="studioProgressBarFill" style="width:0%;height:100%;background:linear-gradient(90deg,#6366f1,#06b6d4,#10b981);transition:width 0.3s ease"></div>
+        </div>
+        <div class="flex justify-between text-xs text-muted font-mono">
+          <span id="studioProgressDetail">Encoder: Intel QuickSync (h264_qsv) • Threads: 3</span>
+          <span id="studioProgressElapsed">Time: 00:00</span>
+        </div>
+      </div>
+
+      <!-- OUTPUT COMPLETED CARD -->
+      <div id="studioSuccessCard" style="display:none;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);padding:14px;border-radius:var(--radius-sm)">
+        <div class="flex justify-between items-center mb-2">
+          <div class="flex items-center gap-2">
+            <span style="font-size:1.5rem">🎉</span>
+            <div>
+              <div class="font-bold text-green">Video Assembled & Protected Successfully!</div>
+              <div class="text-xs text-muted" id="studioSuccessFilename">Output saved in output/videos/</div>
+            </div>
+          </div>
+          <span class="badge badge-green">✓ Ready for Upload</span>
+        </div>
+        <div class="flex gap-2 wrap mt-3">
+          <a id="studioDownloadBtn" href="#" download class="btn-green btn-sm flex-1 text-center">📥 Download Final Video (MP4)</a>
+          <button class="btn-primary btn-sm flex-1" onclick="switchTab('long-video-clipper',document.querySelector('[data-tab=long-video-clipper]'))">✂️ Auto-Generate Viral Shorts</button>
+          <button class="btn-outline btn-sm" onclick="openModal('lvcUploadModal')">🚀 Staging Upload (Unlisted)</button>
         </div>
       </div>
     </div>

@@ -1,3 +1,25 @@
+function parseTimeToSeconds(timeStr) {
+  if (!timeStr) return 0;
+  if (typeof timeStr === 'number') return timeStr;
+  const str = String(timeStr).trim();
+  if (/^\d+(\.\d+)?$/.test(str)) return parseFloat(str);
+  const parts = str.split(':').map(parseFloat);
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  return 0;
+}
+
+function formatDurationHuman(sec) {
+  if (!sec || isNaN(sec) || sec <= 0) return '0s';
+  const s = Math.round(sec);
+  const hours = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const secs = s % 60;
+  if (hours > 0) return `${hours}h ${mins}m`;
+  if (mins > 0) return `${mins}m ${secs}s`;
+  return `${secs}s`;
+}
+
 // YT AutoPilot 3.0 — Unified API Bridge, Real DB Engine & Anti-Copyright Video Processor
 // Supports Multi-Channel Management, SQLite/JSON Persistence, Live YouTube Proxy & Hardware-Accelerated FFmpeg
 
@@ -7,11 +29,12 @@ const { execSync, spawn } = require('child_process');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DB_FILE = path.join(ROOT_DIR, 'autopilot_db.json');
-const OUTPUT_DIR = path.join(ROOT_DIR, 'output');
+const D_DATA_DIR = 'D:\\YoutubeAutomation_Data';
+const OUTPUT_DIR = fs.existsSync('D:\\') ? path.join(D_DATA_DIR, 'output') : path.join(ROOT_DIR, 'output');
 const VIDEOS_DIR = path.join(OUTPUT_DIR, 'videos');
 const STATUS_FILE = path.join(OUTPUT_DIR, 'status_anti_copyright.json');
 
-// Ensure directories exist
+// Ensure directories exist on D: drive
 [OUTPUT_DIR, VIDEOS_DIR, path.join(OUTPUT_DIR, 'thumbnails'), path.join(OUTPUT_DIR, 'temp')].forEach(dir => {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 });
@@ -31,6 +54,45 @@ function getFfmpegPath() {
     } catch (e) {}
   }
   return 'ffmpeg';
+}
+
+// Helper: Robust File Path Resolver across common folders
+function resolveVideoPath(filePath) {
+  if (!filePath) return '';
+  const clean = filePath.trim();
+  if (fs.existsSync(clean)) return clean;
+
+  const userHome = process.env.USERPROFILE || process.env.HOME || 'C:\\Users\\Sabbir';
+  const candidateDirs = [
+    ROOT_DIR,
+    path.join(userHome, 'Downloads'),
+    path.join(userHome, 'Desktop'),
+    path.join(userHome, 'Videos'),
+    OUTPUT_DIR,
+    VIDEOS_DIR
+  ];
+
+  for (const dir of candidateDirs) {
+    if (!fs.existsSync(dir)) continue;
+    const c1 = path.join(dir, clean);
+    if (fs.existsSync(c1)) return c1;
+    const c2 = path.join(dir, path.basename(clean));
+    if (fs.existsSync(c2)) return c2;
+
+    try {
+      const base = path.basename(clean).toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (base.length > 8) {
+        const dirFiles = fs.readdirSync(dir);
+        for (const f of dirFiles) {
+          const fNorm = f.toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (fNorm && (fNorm.includes(base) || base.includes(fNorm))) {
+            return path.join(dir, f);
+          }
+        }
+      }
+    } catch (e) {}
+  }
+  return clean;
 }
 
 // Helper: Database Load & Save
@@ -400,8 +462,10 @@ module.exports = async (req, res) => {
 
   // ── 6. ANTI-COPYRIGHT VIDEO PROCESSOR & GAMEPLAY MERGER ──
   if (action === 'process_anti_copyright') {
-    const mainVideo = (body && body.main_video) || query.main_video || '';
-    const tailVideo = (body && body.tail_video) || query.tail_video || '';
+    const rawMain = (body && body.main_video) || query.main_video || '';
+    const rawTail = (body && body.tail_video) || query.tail_video || '';
+    const mainVideo = resolveVideoPath(rawMain);
+    const tailVideo = resolveVideoPath(rawTail);
     const trimStart = (body && body.trim_start) || query.trim_start || '00:00:30';
     const trimEnd = (body && body.trim_end) || query.trim_end || '';
     const cropPercent = parseFloat((body && body.crop_percent) || query.crop_percent || 2);
@@ -449,12 +513,23 @@ module.exports = async (req, res) => {
     step1Args.push(...vcodecArgs);
     step1Args.push('-c:a', 'aac', '-b:a', '128k', processedMain);
 
+    let targetDurationSec = 0;
+    const trimStartSec = parseTimeToSeconds(trimStart);
+    const trimEndSec = parseTimeToSeconds(trimEnd);
+    if (trimEndSec > trimStartSec) {
+      targetDurationSec = trimEndSec - trimStartSec;
+    }
+
     // Write initial status
     const statusData = {
       status: 'processing',
       step: '1/2',
       step_name: 'Transforming Natok (Zoom, Pitch, Color, FPS)',
-      percent: 10,
+      percent: 2,
+      current_time: '00:00:00',
+      total_time: targetDurationSec > 0 ? formatDurationHuman(targetDurationSec) : 'Calculating...',
+      speed: '1.0x',
+      eta: 'Calculating...',
       output_file: null,
       error: null,
       started_at: new Date().toISOString()
@@ -463,13 +538,52 @@ module.exports = async (req, res) => {
 
     // Launch Step 1 asynchronously
     const proc1 = spawn(ffmpegBin, step1Args);
+    let lastStderr = '';
 
     proc1.stderr.on('data', (d) => {
       const msg = d.toString();
+      lastStderr += msg;
+      if (lastStderr.length > 2000) lastStderr = lastStderr.slice(-1000);
+
+      // Detect duration if not provided in trimEnd
+      if (!targetDurationSec) {
+        const mDur = msg.match(/Duration:\s*(\d{2}):(\d{2}):(\d{2})/);
+        if (mDur) {
+          const durTotal = parseInt(mDur[1], 10) * 3600 + parseInt(mDur[2], 10) * 60 + parseInt(mDur[3], 10);
+          if (durTotal > trimStartSec) {
+            targetDurationSec = durTotal - trimStartSec;
+            statusData.total_time = formatDurationHuman(targetDurationSec);
+          }
+        }
+      }
+
       const mTime = msg.match(/time=(\d{2}:\d{2}:\d{2})/);
+      const mSpeed = msg.match(/speed=\s*([\d\.]+)x/);
+
       if (mTime) {
-        statusData.current_time = mTime[1];
-        statusData.percent = Math.min(85, statusData.percent + 1);
+        const curTimeStr = mTime[1];
+        statusData.current_time = curTimeStr;
+        const curSec = parseTimeToSeconds(curTimeStr);
+
+        let speedVal = 1.0;
+        if (mSpeed && parseFloat(mSpeed[1]) > 0) {
+          speedVal = parseFloat(mSpeed[1]);
+          statusData.speed = `${speedVal.toFixed(1)}x`;
+        }
+
+        if (targetDurationSec > 0) {
+          statusData.total_time = formatDurationHuman(targetDurationSec);
+          // Scale Step 1 smoothly from 2% to 92%
+          const step1Ratio = Math.min(1, Math.max(0, curSec / targetDurationSec));
+          statusData.percent = Math.min(92, Math.max(2, Math.round(step1Ratio * 92)));
+
+          const remainingSec = Math.max(0, Math.round((targetDurationSec - curSec) / Math.max(0.1, speedVal)));
+          statusData.eta = formatDurationHuman(remainingSec);
+          statusData.eta_seconds = remainingSec;
+        } else {
+          statusData.percent = Math.min(85, (statusData.percent || 10) + 1);
+        }
+
         try { fs.writeFileSync(STATUS_FILE, JSON.stringify(statusData, null, 2), 'utf-8'); } catch (e) {}
       }
     });
@@ -477,7 +591,8 @@ module.exports = async (req, res) => {
     proc1.on('close', (code) => {
       if (code !== 0) {
         statusData.status = 'error';
-        statusData.error = `FFmpeg Step 1 failed with exit code ${code}`;
+        const errSnippet = lastStderr.trim().split('\n').slice(-3).join(' ') || `code ${code}`;
+        statusData.error = `FFmpeg Step 1 failed: ${errSnippet}`;
         try { fs.writeFileSync(STATUS_FILE, JSON.stringify(statusData, null, 2), 'utf-8'); } catch (e) {}
         return;
       }
@@ -486,36 +601,48 @@ module.exports = async (req, res) => {
       if (tailVideo && fs.existsSync(tailVideo)) {
         statusData.step = '2/2';
         statusData.step_name = 'Instant Stream-Copy Merging with Gameplay Tail';
-        statusData.percent = 90;
+        statusData.percent = 94; statusData.eta = '5s';
         try { fs.writeFileSync(STATUS_FILE, JSON.stringify(statusData, null, 2), 'utf-8'); } catch (e) {}
 
-        const listContent = `file '${processedMain.replace(/\\/g, '/')}'\nfile '${tailVideo.replace(/\\/g, '/')}'\n`;
-        fs.writeFileSync(concatList, listContent, 'utf-8');
+        const normalizedTail = path.join(tempDir, `norm_tail_${timestamp}.mp4`);
+        // Fast-normalize tail timebase and audio sample rate to prevent timestamp corruption
+        const normProc = spawn(ffmpegBin, [
+          '-y', '-i', tailVideo,
+          '-c:v', 'libx264', '-preset', 'ultrafast', '-r', '30', '-video_track_timescale', '15360',
+          '-c:a', 'aac', '-ar', '44100', '-b:a', '128k',
+          normalizedTail
+        ]);
 
-        const proc2 = spawn(ffmpegBin, ['-y', '-f', 'concat', '-safe', '0', '-i', concatList, '-c', 'copy', finalMerged]);
-        proc2.on('close', (code2) => {
-          if (code2 === 0) {
-            statusData.status = 'completed';
-            statusData.percent = 100;
-            statusData.output_file = `output/videos/${path.basename(finalMerged)}`;
-            statusData.final_path = finalMerged;
-            try {
-              if (fs.existsSync(processedMain)) fs.unlinkSync(processedMain);
-              if (fs.existsSync(concatList)) fs.unlinkSync(concatList);
-            } catch (e) {}
-          } else {
-            statusData.status = 'completed';
-            statusData.percent = 100;
-            statusData.output_file = `output/videos/${path.basename(processedMain)}`;
-            statusData.final_path = processedMain;
-          }
-          try { fs.writeFileSync(STATUS_FILE, JSON.stringify(statusData, null, 2), 'utf-8'); } catch (e) {}
+        normProc.on('close', () => {
+          const listContent = `file '${processedMain.replace(/\\/g, '/')}'\nfile '${normalizedTail.replace(/\\/g, '/')}'\n`;
+          fs.writeFileSync(concatList, listContent, 'utf-8');
+
+          const proc2 = spawn(ffmpegBin, ['-y', '-f', 'concat', '-safe', '0', '-i', concatList, '-c', 'copy', finalMerged]);
+          proc2.on('close', (code2) => {
+            if (code2 === 0) {
+              statusData.status = 'completed';
+              statusData.percent = 100; statusData.eta = 'Done';
+              statusData.output_file = `output/videos/${path.basename(finalMerged)}`;
+              statusData.final_path = finalMerged;
+              try {
+                if (fs.existsSync(processedMain)) fs.unlinkSync(processedMain);
+                if (fs.existsSync(normalizedTail)) fs.unlinkSync(normalizedTail);
+                if (fs.existsSync(concatList)) fs.unlinkSync(concatList);
+              } catch (e) {}
+            } else {
+              statusData.status = 'completed';
+              statusData.percent = 100; statusData.eta = 'Done';
+              statusData.output_file = `output/videos/${path.basename(processedMain)}`;
+              statusData.final_path = processedMain;
+            }
+            try { fs.writeFileSync(STATUS_FILE, JSON.stringify(statusData, null, 2), 'utf-8'); } catch (e) {}
+          });
         });
       } else {
         // No tail video, rename processedMain to finalMerged
         fs.renameSync(processedMain, finalMerged);
         statusData.status = 'completed';
-        statusData.percent = 100;
+        statusData.percent = 100; statusData.eta = 'Done';
         statusData.output_file = `output/videos/${path.basename(finalMerged)}`;
         statusData.final_path = finalMerged;
         try { fs.writeFileSync(STATUS_FILE, JSON.stringify(statusData, null, 2), 'utf-8'); } catch (e) {}

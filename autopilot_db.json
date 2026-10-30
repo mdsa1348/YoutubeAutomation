@@ -1,6 +1,21 @@
 {
-  "active_channel_id": "UCV4Xv8gNl6XkC7o3zU1Gv4g",
+  "active_channel_id": "UC_sabbir_gaming",
   "channels": [
+    {
+      "id": "UC_sabbir_gaming",
+      "channel_id": "UC_sabbir_gaming",
+      "name": "Sabbir Gaming",
+      "handle": "@sabbirgaming6951",
+      "role": "my_channel",
+      "subscribers": 1420,
+      "total_views": 35400,
+      "video_count": 18,
+      "median_views": 1967,
+      "niche": "Gaming & Tech",
+      "avatar": "🎮",
+      "is_active": 1,
+      "updated_at": "2026-10-28T10:59:01.259Z"
+    },
     {
       "id": "UCV4Xv8gNl6XkC7o3zU1Gv4g",
       "channel_id": "UCV4Xv8gNl6XkC7o3zU1Gv4g",
@@ -13,7 +28,7 @@
       "median_views": 48000,
       "niche": "YouTube Automation",
       "avatar": "🔴",
-      "is_active": 1
+      "is_active": 0
     },
     {
       "id": "UCX6OQ3DkcsbYNE6H8uQQuVA",
@@ -99,6 +114,6 @@
   "content_library": [],
   "calendar": [],
   "settings": {
-    "active_channel_id": "UCV4Xv8gNl6XkC7o3zU1Gv4g"
+    "active_channel_id": "UC_sabbir_gaming"
   }
 }

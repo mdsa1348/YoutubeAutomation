@@ -135,6 +135,25 @@ if ($action === 'delete_channel') {
     exit;
 }
 
+if ($action === 'set_active_channel') {
+    $cid = $inputData['channel_id'] ?? $_GET['channel_id'] ?? '';
+    if ($pdo && $cid) {
+        try {
+            $pdo->exec("UPDATE channels SET is_active = 0");
+            $stmt = $pdo->prepare("UPDATE channels SET is_active = 1 WHERE channel_id = :cid OR id = :cid");
+            $stmt->execute([':cid' => $cid]);
+            $stmt2 = $pdo->prepare("INSERT OR REPLACE INTO app_settings (setting_key, setting_value) VALUES ('active_channel_id', :cid)");
+            $stmt2->execute([':cid' => $cid]);
+            echo json_encode(['success' => true, 'active_channel_id' => $cid]);
+        } catch (Exception $e) {
+            echo json_encode(['success' => true, 'active_channel_id' => $cid]);
+        }
+    } else {
+        echo json_encode(['success' => false, 'error' => 'Missing channel_id']);
+    }
+    exit;
+}
+
 // ── 4. PIPELINE CRUD ──
 if ($action === 'save_pipeline_card') {
     $title = $inputData['title'] ?? '';

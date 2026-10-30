@@ -6,6 +6,7 @@ const url = require('url');
 
 const PORT = process.env.PORT || 8080;
 const ROOT_DIR = __dirname;
+const D_DATA_DIR = 'D:\\YoutubeAutomation_Data';
 const apiHandler = require('./api/index.js');
 
 const MIME_TYPES = {
@@ -64,7 +65,14 @@ const server = http.createServer((req, res) => {
   // Serve static files
   let safePath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '');
   if (safePath === '/' || safePath === '\\') safePath = '/index.html';
-  const filePath = path.join(ROOT_DIR, safePath);
+  
+  let filePath = path.join(ROOT_DIR, safePath);
+  if (!fs.existsSync(filePath) && fs.existsSync(D_DATA_DIR)) {
+    const candidateD = path.join(D_DATA_DIR, safePath);
+    if (fs.existsSync(candidateD)) {
+      filePath = candidateD;
+    }
+  }
 
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
@@ -76,9 +84,52 @@ const server = http.createServer((req, res) => {
 
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-    res.setHeader('Content-Type', contentType);
+    const totalSize = stats.size;
+    const isDownload = parsedUrl.query && parsedUrl.query.download === '1';
+
     res.setHeader('Access-Control-Allow-Origin', '*');
-    fs.createReadStream(filePath).pipe(res);
+    res.setHeader('Accept-Ranges', 'bytes');
+
+    if (isDownload) {
+      res.setHeader('Content-Disposition', `attachment; filename="${path.basename(filePath)}"`);
+    }
+
+    // Handle HEAD request
+    if (req.method === 'HEAD') {
+      res.statusCode = 200;
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Length', totalSize);
+      res.end();
+      return;
+    }
+
+    // Support HTTP Range requests (crucial for smooth MP4 streaming & resuming)
+    const range = req.headers.range;
+    if (range) {
+      const parts = range.replace(/bytes=/, '').split('-');
+      const start = parseInt(parts[0], 10);
+      const end = parts[1] ? parseInt(parts[1], 10) : totalSize - 1;
+
+      if (start >= totalSize || end >= totalSize) {
+        res.statusCode = 416; // Range Not Satisfiable
+        res.setHeader('Content-Range', `bytes */${totalSize}`);
+        res.end();
+        return;
+      }
+
+      const chunkSize = (end - start) + 1;
+      const fileStream = fs.createReadStream(filePath, { start, end });
+      res.statusCode = 206; // Partial Content
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${totalSize}`);
+      res.setHeader('Content-Length', chunkSize);
+      res.setHeader('Content-Type', contentType);
+      fileStream.pipe(res);
+    } else {
+      res.statusCode = 200;
+      res.setHeader('Content-Length', totalSize);
+      res.setHeader('Content-Type', contentType);
+      fs.createReadStream(filePath).pipe(res);
+    }
   });
 });
 

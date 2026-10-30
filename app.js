@@ -120,15 +120,43 @@ async function syncWithDatabase(showNotif = true) {
       if (json.data.channels && json.data.channels.length > 0) {
         state.channels = json.data.channels.map(c => ({
           name: c.name,
-          id: c.channel_id,
+          id: c.channel_id || c.id,
+          channel_id: c.channel_id || c.id,
           role: c.role || 'my_channel',
-          subscribers: c.subscribers || 0,
-          totalViews: c.total_views || 0,
-          videoCount: c.video_count || 0,
-          medianViews: c.median_views || 0,
+          subscribers: c.subscribers || c.total_subscribers || 0,
+          totalViews: c.total_views || c.totalViews || 0,
+          videoCount: c.video_count || c.videoCount || 0,
+          medianViews: c.median_views || c.medianViews || 0,
           niche: c.niche || 'General',
-          handle: c.handle || ''
+          handle: c.handle || '',
+          avatar: c.avatar || '📺',
+          is_active: c.is_active ? 1 : 0
         }));
+
+        // Select the active channel: from server setting or localStorage or is_active flag
+        const activeId = json.data.active_channel_id || json.data.settings?.active_channel_id || localStorage.getItem('yt3_active_channel_id');
+        let foundIdx = -1;
+        if (activeId) {
+          foundIdx = state.channels.findIndex(c => c.id === activeId || c.channel_id === activeId || (c.handle && c.handle.toLowerCase() === activeId.toLowerCase()));
+        }
+        if (foundIdx < 0) {
+          foundIdx = state.channels.findIndex(c => c.is_active === 1);
+        }
+        if (foundIdx < 0) {
+          foundIdx = state.channels.findIndex(c => c.role === 'my_channel');
+        }
+        if (foundIdx >= 0) {
+          state.activeChannelIdx = foundIdx;
+          const activeCh = state.channels[foundIdx];
+          state.googleConnected = true;
+          state.googleChannel = activeCh;
+          state.demoMode = false;
+          localStorage.setItem('yt3_google_connected', 'true');
+          localStorage.setItem('yt3_google_channel', JSON.stringify(activeCh));
+          localStorage.setItem('yt3_active_channel_id', activeCh.id || activeCh.channel_id);
+          applyRealChannelToApp(activeCh);
+        }
+
         saveVault();
       }
       if (json.data.pipeline && json.data.pipeline.length > 0) {
@@ -488,16 +516,18 @@ function applyRealChannelToApp(chData) {
 function saveConnectedGoogleChannel(chData) {
   state.googleConnected = true;
   state.googleChannel = chData;
+  state.demoMode = false;
   localStorage.setItem('yt3_google_connected', 'true');
   localStorage.setItem('yt3_google_channel', JSON.stringify(chData));
+  localStorage.setItem('yt3_active_channel_id', chData.id || chData.channel_id);
 
   // Add or update in vault
-  const existingIdx = state.channels.findIndex(c => c.handle === chData.handle || (chData.id && c.id === chData.id));
+  const existingIdx = state.channels.findIndex(c => (c.handle && c.handle.toLowerCase() === (chData.handle || '').toLowerCase()) || (chData.id && (c.id === chData.id || c.channel_id === chData.id)));
   if (existingIdx >= 0) {
-    state.channels[existingIdx] = { ...state.channels[existingIdx], ...chData };
+    state.channels[existingIdx] = { ...state.channels[existingIdx], ...chData, role: 'my_channel', is_active: 1 };
     state.activeChannelIdx = existingIdx;
   } else {
-    state.channels.unshift(chData);
+    state.channels.unshift({ ...chData, role: 'my_channel', is_active: 1 });
     state.activeChannelIdx = 0;
   }
 
@@ -511,18 +541,20 @@ function saveConnectedGoogleChannel(chData) {
 
   showToast(`✅ YouTube Channel Connected: ${chData.name} (${fmtNum(chData.subscribers)} subs, ${chData.videoCount} uploads)!`, 'success');
   
-  // Persist to DB
+  // Persist to DB permanently
   fetch(`${API_BASE}?action=save_channel`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      channel_id: chData.id,
+      channel_id: chData.id || chData.channel_id,
       name: chData.name,
       handle: chData.handle,
       role: 'my_channel',
       subscribers: chData.subscribers,
-      total_views: chData.totalViews,
-      video_count: chData.videoCount
+      total_views: chData.totalViews || chData.total_views,
+      video_count: chData.videoCount || chData.video_count,
+      avatar: chData.avatar || '🔴',
+      make_active: true
     })
   }).catch(() => {});
 }
@@ -919,15 +951,24 @@ function saveVault() {
 function renderTopbarDropdown() {
   const sel = document.getElementById('topbarChannelSelect');
   if (!sel) return;
-  sel.innerHTML = '<option value="">Select Channel...</option>';
+  sel.innerHTML = '';
   state.channels.forEach((c, i) => {
     const opt = document.createElement('option');
     opt.value = i;
-    opt.textContent = `${c.avatar && c.avatar.startsWith('http') ? '📺' : (c.avatar || '📺')} ${c.name}`;
+    const subsStr = c.subscribers ? ` (${fmtNum(c.subscribers)} subs)` : '';
+    const activeBadge = (i === state.activeChannelIdx) ? ' 🟢 [Active]' : '';
+    opt.textContent = `📺 ${c.name}${subsStr}${activeBadge}`;
     if (i === state.activeChannelIdx) opt.selected = true;
     sel.appendChild(opt);
   });
-  // Update sidebar
+
+  // Always keep "+ Connect Another Channel..." in topbar selector
+  const addOpt = document.createElement('option');
+  addOpt.value = '__add_new__';
+  addOpt.textContent = '➕ Connect Another Channel...';
+  sel.appendChild(addOpt);
+
+  // Update sidebar profile
   const active = state.channels[state.activeChannelIdx];
   if (active) {
     const name = document.getElementById('sidebarChannelName');
@@ -942,34 +983,39 @@ function renderTopbarDropdown() {
     }
   }
   const cnt = document.getElementById('sidebarVaultCount');
-  if (cnt) cnt.textContent = `${state.channels.length} channels`;
+  if (cnt) cnt.textContent = `${state.channels.length} channels connected`;
 }
 
-function onChannelChange(idx) {
-  if (idx === '') return;
-  state.activeChannelIdx = parseInt(idx);
-  renderTopbarDropdown();
-  const ch = state.channels[state.activeChannelIdx];
-  if (ch) {
-    const input = document.getElementById('auditChannelInput');
-    if (input) input.value = ch.handle || ch.id;
-    const forensicInput = document.getElementById('forensicChannelInput');
-    if (forensicInput) forensicInput.value = ch.handle || ch.id;
-
-    if (ch.role === 'my_channel' || (ch.handle && (ch.handle.includes('sabbir') || ch.subscribers === 1250000))) {
-      resolveChannelLive(ch.handle || ch.id).then(realCh => {
-        if (realCh && realCh.channel_id) {
-          state.channels[state.activeChannelIdx] = { ...ch, ...realCh };
-          saveVault();
-          applyRealChannelToApp(realCh);
-        } else {
-          applyRealChannelToApp(ch);
-        }
-      });
-    } else {
-      applyRealChannelToApp(ch);
-    }
+function onChannelChange(val) {
+  if (val === '') return;
+  if (val === '__add_new__') {
+    renderTopbarDropdown();
+    quickConnectMyChannel();
+    return;
   }
+  const idx = parseInt(val);
+  if (isNaN(idx) || !state.channels[idx]) return;
+  state.activeChannelIdx = idx;
+  const ch = state.channels[idx];
+  ch.is_active = 1;
+  state.channels.forEach((c, i) => { c.is_active = (i === idx) ? 1 : 0; });
+  state.googleConnected = true;
+  state.googleChannel = ch;
+  state.demoMode = false;
+  localStorage.setItem('yt3_google_connected', 'true');
+  localStorage.setItem('yt3_google_channel', JSON.stringify(ch));
+  localStorage.setItem('yt3_active_channel_id', ch.id || ch.channel_id);
+
+  // Notify DB backend
+  fetch(`${API_BASE}?action=set_active_channel`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ channel_id: ch.id || ch.channel_id })
+  }).catch(() => {});
+
+  renderTopbarDropdown();
+  applyRealChannelToApp(ch);
+  showToast(`✅ Switched to active channel: ${ch.name}`, 'success');
 }
 
 function renderVaultList() {
@@ -3536,13 +3582,23 @@ function compileStudioFFmpeg() {
   const numSegments = concatInputs.length;
   filterParts.push(`${concatInputs.join('')}concat=n=${numSegments}:v=1:a=1[outv][outa]`);
 
-  const fullCommand = `ffmpeg -y ${inputList.join(' ')} -filter_complex "${filterParts.join(' ')}" -map "[outv]" -map "[outa]" -c:v libx264 -crf 19 -preset medium -c:a aac -b:a 192k "${outFile}"`;
+  const hwEngine = document.getElementById('studioHwAccelSelect')?.value || 'qsv';
+  let codecStr = '-c:v libx264 -preset ultrafast -crf 23 -threads 3';
+  if (hwEngine === 'qsv') {
+    codecStr = '-c:v h264_qsv -global_quality 23';
+  } else if (hwEngine === 'amf') {
+    codecStr = '-c:v h264_amf -quality speed';
+  } else if (hwEngine === 'fast') {
+    codecStr = '-c:v libx264 -preset fast -crf 21 -threads 3';
+  }
+
+  const fullCommand = `ffmpeg -y ${inputList.join(' ')} -filter_complex "${filterParts.join(' ')}" -map "[outv]" -map "[outa]" ${codecStr} -c:a aac -b:a 192k "${outFile}"`;
 
   const elOut = document.getElementById('studioFFmpegOutput');
   if (elOut) elOut.textContent = fullCommand;
 
   const elStats = document.getElementById('studioCmdStats');
-  if (elStats) elStats.textContent = `Command length: ~${fullCommand.length} characters • ${numSegments} tracks mapped`;
+  if (elStats) elStats.textContent = `Command length: ~${fullCommand.length} characters • ${numSegments} tracks mapped • ${hwEngine.toUpperCase()}`;
 }
 
 function copyStudioFFmpeg() {
@@ -3606,6 +3662,158 @@ pause
   showToast('💾 Batch script downloaded! Double-click to execute.');
 }
 
+async function executeStudioRender() {
+  const btn = document.getElementById('btnExecuteStudio');
+  const btnText = document.getElementById('studioRunBtnText');
+  const btnIcon = document.getElementById('studioRunBtnIcon');
+  const progressWrap = document.getElementById('studioProgressWrap');
+  const stepText = document.getElementById('studioProgressStepText');
+  const percentText = document.getElementById('studioProgressPercent');
+  const barFill = document.getElementById('studioProgressBarFill');
+  const detailText = document.getElementById('studioProgressDetail');
+  const elapsedText = document.getElementById('studioProgressElapsed');
+  const successCard = document.getElementById('studioSuccessCard');
+  const successFilename = document.getElementById('studioSuccessFilename');
+  const downloadBtn = document.getElementById('studioDownloadBtn');
+
+  const mainFile = (document.getElementById('track2File')?.value || 'natok_episode_02.mp4').trim();
+  const tailFile = (document.getElementById('track3File')?.value || 'pubg_tdm_loop_22m.mp4').trim();
+  const trimStart = Math.max(0, parseFloat(document.getElementById('track2TrimStart')?.value) || 25);
+  const trimEnd = Math.max(trimStart + 1, parseFloat(document.getElementById('track2TrimEnd')?.value) || 1470);
+  const zoomVal = parseFloat(document.getElementById('studioZoomRange')?.value || 2.0);
+  const pitchVal = parseFloat(document.getElementById('studioPitchRange')?.value || 1.025);
+  const fpsVal = parseInt(document.getElementById('studioTargetFps')?.value || 30);
+  const hwaccel = document.getElementById('studioHwAccelSelect')?.value || 'qsv';
+
+  const fmtTrim = (sec) => {
+    const h = Math.floor(sec / 3600).toString().padStart(2, '0');
+    const m = Math.floor((sec % 3600) / 60).toString().padStart(2, '0');
+    const s = Math.floor(sec % 60).toString().padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  };
+
+  if (btn) btn.disabled = true;
+  if (btnIcon) btnIcon.textContent = '⏳';
+  if (btnText) btnText.textContent = 'Rendering with Hardware Engine...';
+  if (progressWrap) progressWrap.style.display = 'block';
+  if (successCard) successCard.style.display = 'none';
+
+  let secondsElapsed = 0;
+  const timer = setInterval(() => {
+    secondsElapsed++;
+    const m = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+    const s = (secondsElapsed % 60).toString().padStart(2, '0');
+    if (elapsedText) elapsedText.textContent = `Time: ${m}:${s}`;
+  }, 1000);
+
+  try {
+    const res = await fetch(`${API_BASE}?action=process_anti_copyright`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        main_video: mainFile,
+        tail_video: tailFile,
+        trim_start: fmtTrim(trimStart),
+        trim_end: fmtTrim(trimEnd),
+        crop_percent: zoomVal,
+        pitch_shift: pitchVal,
+        fps: fpsVal,
+        color_shift: true,
+        hwaccel: hwaccel
+      })
+    });
+    const data = await res.json();
+    if (!data.success) {
+      throw new Error(data.error || 'Failed to start video processing');
+    }
+
+    showToast('⚡ Anti-copyright processing started! Live progress updating...', 'info');
+
+    // Poll status
+    const pollInterval = setInterval(async () => {
+      try {
+        const sRes = await fetch(`${API_BASE}?action=get_processing_status`);
+        const status = await sRes.json();
+        if (status.success) {
+          if (stepText) stepText.textContent = `⏳ [Step ${status.step || '1/2'}] ${status.step_name || 'Processing video...'}`;
+          if (percentText) percentText.textContent = `${status.percent || 0}%`;
+          if (barFill) barFill.style.width = `${status.percent || 0}%`;
+
+          const etaBadge = document.getElementById('studioProgressEtaBadge');
+          if (etaBadge) {
+            if (status.eta && status.status === 'processing') {
+              etaBadge.style.display = 'inline-block';
+              etaBadge.textContent = `⏱️ ETA: ~${status.eta} left (${status.speed || '1.0x'})`;
+            } else {
+              etaBadge.style.display = 'none';
+            }
+          }
+
+          if (detailText) {
+            const timeProgress = status.total_time ? `${status.current_time || '00:00:00'} / ${status.total_time}` : (status.current_time || 'Calculating...');
+            detailText.textContent = `Progress: ${timeProgress} • Speed: ${status.speed || '1.0x'} • Mode: ${hwaccel.toUpperCase()}`;
+          }
+
+          if (elapsedText) {
+            const em = Math.floor(secondsElapsed / 60).toString().padStart(2, '0');
+            const es = (secondsElapsed % 60).toString().padStart(2, '0');
+            const etaStr = status.eta && status.status === 'processing' ? ` • ~${status.eta} remaining` : '';
+            elapsedText.textContent = `Elapsed: ${em}:${es}${etaStr}`;
+          }
+
+          if (status.status === 'completed') {
+            clearInterval(pollInterval);
+            clearInterval(timer);
+            if (btn) btn.disabled = false;
+            if (btnIcon) btnIcon.textContent = '⚡';
+            if (btnText) btnText.textContent = 'Start Anti-Copyright Processing & Tail Merge';
+            if (progressWrap) progressWrap.style.display = 'none';
+            if (successCard) successCard.style.display = 'block';
+            if (successFilename) successFilename.textContent = `File: ${status.output_file || 'final_anti_copyright.mp4'}`;
+            
+            const dlUrl = status.output_file ? `${status.output_file}?download=1` : '#';
+            const fileName = (status.output_file || '').split('/').pop() || 'final_anti_copyright.mp4';
+            if (downloadBtn) {
+              downloadBtn.href = dlUrl;
+              downloadBtn.setAttribute('download', fileName);
+            }
+
+            // Automatically trigger download to user computer
+            if (status.output_file) {
+              try {
+                const autoA = document.createElement('a');
+                autoA.href = dlUrl;
+                autoA.setAttribute('download', fileName);
+                document.body.appendChild(autoA);
+                autoA.click();
+                setTimeout(() => {
+                  if (autoA.parentNode) autoA.parentNode.removeChild(autoA);
+                }, 1000);
+              } catch (e) {}
+            }
+
+            showToast('🎉 Video rendered & protected! Automatic download started.', 'success');
+          } else if (status.status === 'error') {
+            clearInterval(pollInterval);
+            clearInterval(timer);
+            if (btn) btn.disabled = false;
+            if (btnIcon) btnIcon.textContent = '⚡';
+            if (btnText) btnText.textContent = 'Retry Video Processing';
+            showToast(`❌ Error: ${status.error}`, 'error');
+          }
+        }
+      } catch (err) {}
+    }, 1500);
+
+  } catch (err) {
+    clearInterval(timer);
+    if (btn) btn.disabled = false;
+    if (btnIcon) btnIcon.textContent = '⚡';
+    if (btnText) btnText.textContent = 'Start Anti-Copyright Processing & Tail Merge';
+    showToast(`❌ Error: ${err.message}`, 'error');
+  }
+}
+
 function loadStudioPreset(preset) {
   if (preset === 'padding_tdm') {
     document.getElementById('track1Active').checked = true;
@@ -3649,6 +3857,91 @@ async function checkFFmpegStatus() {
   } catch (err) {
     alert(`💡 FFmpeg Command Generator is fully active.\n\nClick 'Copy Command' or 'Download .BAT Script' to run on your local machine with FFmpeg installed.`);
   }
+}
+
+// ── SINGLE SLOT DEDICATED FILE PICKER ──
+function handleSingleSlotFile(event, slotNum) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  const video = document.createElement('video');
+  video.preload = 'metadata';
+  const objUrl = URL.createObjectURL(file);
+  video.src = objUrl;
+
+  const applySlot = (durSec) => {
+    if (slotNum === 1) {
+      const elAct = document.getElementById('track1Active');
+      if (elAct) elAct.checked = true;
+      const elFile = document.getElementById('track1File');
+      if (elFile) elFile.value = file.name;
+      const elDur = document.getElementById('track1Duration');
+      if (elDur) elDur.value = Math.min(durSec, 30);
+    } else if (slotNum === 2) {
+      const elFile = document.getElementById('track2File');
+      if (elFile) elFile.value = file.name;
+      const elStart = document.getElementById('track2TrimStart');
+      if (elStart) elStart.value = 0;
+      const elEnd = document.getElementById('track2TrimEnd');
+      if (elEnd) elEnd.value = durSec;
+    } else if (slotNum === 3) {
+      const elAct = document.getElementById('track3Active');
+      if (elAct) elAct.checked = true;
+      const elFile = document.getElementById('track3File');
+      if (elFile) elFile.value = file.name;
+      const elStart = document.getElementById('track3TrimStart');
+      if (elStart) elStart.value = 0;
+      const elDur = document.getElementById('track3Duration');
+      if (elDur) elDur.value = durSec;
+    }
+    updateStudioState();
+    if (typeof showToast === 'function') {
+      showToast(`✓ Loaded "${file.name}" into Slot ${slotNum} (${formatDurationSeconds(durSec)})`);
+    }
+  };
+
+  video.onloadedmetadata = function() {
+    URL.revokeObjectURL(objUrl);
+    const dur = Math.round(video.duration) || 60;
+    applySlot(dur);
+  };
+
+  video.onerror = function() {
+    URL.revokeObjectURL(objUrl);
+    applySlot(60);
+  };
+}
+
+function handleExtraClipFile(event, clipId) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  const video = document.createElement('video');
+  video.preload = 'metadata';
+  const objUrl = URL.createObjectURL(file);
+  video.src = objUrl;
+
+  const applyClip = (durSec) => {
+    const c = studioExtraClips.find(x => x.id === clipId);
+    if (c) {
+      c.file = file.name;
+      c.duration = durSec;
+    }
+    renderStudioDynamicClips();
+    updateStudioState();
+    if (typeof showToast === 'function') {
+      showToast(`✓ Loaded "${file.name}" (${formatDurationSeconds(durSec)})`);
+    }
+  };
+
+  video.onloadedmetadata = function() {
+    URL.revokeObjectURL(objUrl);
+    applyClip(Math.round(video.duration) || 60);
+  };
+  video.onerror = function() {
+    URL.revokeObjectURL(objUrl);
+    applyClip(60);
+  };
 }
 
 // ── DYNAMIC MULTI-FILE & BATCH HANDLERS ──
@@ -3780,7 +4073,11 @@ function renderStudioDynamicClips() {
         </div>
       </div>
       <div class="form-group mb-2">
-        <label class="form-label text-xs">File Path or Name</label>
+        <div class="flex justify-between items-center mb-1">
+          <label class="form-label text-xs mb-0">File Path or Name</label>
+          <button type="button" class="btn-xs btn-outline" onclick="document.getElementById('fileInput_${clip.id}').click()" style="padding:2px 8px;font-size:0.72rem;cursor:pointer">📂 Choose Video</button>
+        </div>
+        <input type="file" id="fileInput_${clip.id}" accept="video/*" style="display:none" onchange="handleExtraClipFile(event, '${clip.id}')" />
         <input type="text" class="input-field text-xs" value="${clip.file}" oninput="updateExtraClipFile('${clip.id}', this.value)" placeholder="C:\\videos\\extra.mp4" />
       </div>
       <div class="flex gap-2">
