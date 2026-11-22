@@ -27,6 +27,81 @@
 <!-- MODALS -->
 <!-- ============================================================ -->
 
+
+<!-- WELCOME ONBOARDING TOUR MODAL -->
+<div id="welcomeTourModal" class="modal-overlay" onclick="closeModalOnBg(event,'welcomeTourModal')">
+  <div class="modal-card" style="max-width:760px">
+    <div class="modal-header">
+      <div class="flex items-center gap-2">
+        <span style="font-size:1.6rem">🚀</span>
+        <div>
+          <div class="modal-title">Welcome to YT AutoPilot 3.0</div>
+          <div class="modal-sub">Your VidIQ-Grade Creator Intelligence & Automation Command Center</div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeModal('welcomeTourModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="text-sm text-secondary mb-3">
+        Here is the 5-phase workflow designed to help you discover viral video topics, script with Groq AI (<300ms), optimize SEO, and produce high-retention content:
+      </p>
+
+      <div class="grid-split-2 gap-3 mb-4">
+        <div class="card p-3" style="background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.3)">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="badge badge-purple text-xs font-bold">PHASE 1</span>
+            <span class="font-bold text-sm text-bright">Research & Discovery</span>
+          </div>
+          <p class="text-xs text-muted mb-0">Use <strong>Viral Radar</strong> to detect 3x–15x breakout outlier videos in your niche, and <strong>Competitor Watch</strong> to find Blue Ocean topic gaps.</p>
+        </div>
+
+        <div class="card p-3" style="background:rgba(236,72,153,0.06);border:1px solid rgba(236,72,153,0.3)">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="badge badge-pink text-xs font-bold">PHASE 2</span>
+            <span class="font-bold text-sm text-bright">Script & Packaging</span>
+          </div>
+          <p class="text-xs text-muted mb-0">Generate viral scripts with <strong>Script & Titles</strong>, score high-CTR keywords on the <strong>SEO Opportunity Meter</strong>, and A/B test in <strong>Thumbnail Lab</strong>.</p>
+        </div>
+
+        <div class="card p-3" style="background:rgba(6,182,212,0.06);border:1px solid rgba(6,182,212,0.3)">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="badge badge-cyan text-xs font-bold">PHASE 3</span>
+            <span class="font-bold text-sm text-bright">Produce & Clip</span>
+          </div>
+          <p class="text-xs text-muted mb-0">Convert long videos into 5–10 viral Shorts in <strong>Long Video to Clips</strong>, or assemble 1080p videos with Intel QuickSync in <strong>Video Studio</strong>.</p>
+        </div>
+
+        <div class="card p-3" style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.3)">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="badge badge-green text-xs font-bold">PHASE 4 & 5</span>
+            <span class="font-bold text-sm text-bright">Schedule & Automate</span>
+          </div>
+          <p class="text-xs text-muted mb-0">Manage production on the <strong>Video Pipeline Kanban</strong>, organize your <strong>Content Calendar</strong>, and enable <strong>24/7 AI Agents</strong>.</p>
+        </div>
+      </div>
+
+      <div class="card p-3" style="background:linear-gradient(135deg,rgba(239,68,68,0.08),rgba(99,102,241,0.08));border:1px solid rgba(239,68,68,0.3)">
+        <div class="flex justify-between items-center wrap gap-2">
+          <div>
+            <div class="font-bold text-sm text-bright">⚡ First Recommended Step: Connect YouTube & Groq</div>
+            <div class="text-xs text-muted">Sign in with Google OAuth (read-only) or link your channel @handle to pull live stats immediately.</div>
+          </div>
+          <button class="btn-primary btn-sm" onclick="closeModal('welcomeTourModal');openModal('apiVaultModal')">Connect Channel Now →</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer flex justify-between items-center">
+      <label class="text-xs text-muted flex items-center gap-1 cursor-pointer">
+        <input type="checkbox" id="dontShowTourCheckbox" onchange="toggleTourPreference(this.checked)" /> Don't show this automatically again
+      </label>
+      <div class="flex gap-2">
+        <button class="btn-outline" onclick="closeModal('welcomeTourModal')">Explore Dashboard</button>
+        <button class="btn-primary" onclick="closeModal('welcomeTourModal');openModal('apiVaultModal')">Start Setup ➔</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- API VAULT MODAL (Google Sign-In & YouTube Connect) -->
 <div id="apiVaultModal" class="modal-overlay" onclick="closeModalOnBg(event,'apiVaultModal')">
   <div class="modal-card" style="max-width:760px">
@@ -616,61 +691,74 @@
   </div>
 
   <div class="sidebar-nav">
-    <div class="sidebar-section-label">INTELLIGENCE</div>
+    <div class="sidebar-section-label">🏁 SETUP</div>
+    <div class="sidebar-setup-btn" onclick="openModal('apiVaultModal')" title="Connect Google YouTube Account or API Keys">
+      <span style="font-size:1.1rem">🔑</span>
+      <div>
+        <div>Connect & Setup</div>
+        <div style="font-size:0.68rem;color:var(--text-secondary);font-weight:400">Google OAuth & AI Keys</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section-label">📊 PHASE 1: RESEARCH & DISCOVERY</div>
     <ul class="nav-links">
       <li class="nav-item active" data-tab="overview" onclick="switchTab('overview',this)">
-        <span class="nav-icon">⚡</span><span class="nav-label">Command Center</span><span class="nav-badge hot">Live</span>
+        <span class="nav-icon">⚡</span><span class="nav-label">Dashboard</span><span class="nav-badge hot">Live</span>
       </li>
       <li class="nav-item" data-tab="viral-radar" onclick="switchTab('viral-radar',this)">
-        <span class="nav-icon">🔥</span><span class="nav-label">Viral Intelligence</span><span class="nav-badge hot">Radar</span>
+        <span class="nav-icon">🔥</span><span class="nav-label">Viral Radar</span><span class="nav-badge hot">Outliers</span>
       </li>
       <li class="nav-item" data-tab="competitor" onclick="switchTab('competitor',this)">
-        <span class="nav-icon">⚔️</span><span class="nav-label">Competitor Intel</span><span class="nav-badge new">AI</span>
+        <span class="nav-icon">⚔️</span><span class="nav-label">Competitor Watch</span><span class="nav-badge new">Gaps</span>
       </li>
       <li class="nav-item" data-tab="channel-forensic" onclick="switchTab('channel-forensic',this)">
-        <span class="nav-icon">📊</span><span class="nav-label">Channel Forensic</span>
+        <span class="nav-icon">🔍</span><span class="nav-label">Channel Forensic</span>
       </li>
     </ul>
 
-    <div class="sidebar-section-label">CONTENT CREATION</div>
+    <div class="sidebar-section-label">✍️ PHASE 2: SCRIPT & PACKAGE</div>
     <ul class="nav-links">
       <li class="nav-item" data-tab="content-studio" onclick="switchTab('content-studio',this)">
-        <span class="nav-icon">✍️</span><span class="nav-label">Content Studio</span><span class="nav-badge super">AI</span>
+        <span class="nav-icon">✍️</span><span class="nav-label">Script & Titles</span><span class="nav-badge super">AI</span>
+      </li>
+      <li class="nav-item" data-tab="seo-radar" onclick="switchTab('seo-radar',this)">
+        <span class="nav-icon">🎯</span><span class="nav-label">SEO & Keywords</span><span class="nav-badge new">VidIQ</span>
       </li>
       <li class="nav-item" data-tab="thumbnail-lab" onclick="switchTab('thumbnail-lab',this)">
         <span class="nav-icon">🖼️</span><span class="nav-label">Thumbnail Lab</span><span class="nav-badge new">A/B</span>
       </li>
+    </ul>
+
+    <div class="sidebar-section-label">🎬 PHASE 3: PRODUCE & CLIP</div>
+    <ul class="nav-links">
       <li class="nav-item" data-tab="long-video-clipper" onclick="switchTab('long-video-clipper',this)">
-        <span class="nav-icon">✂️</span><span class="nav-label">Long Video to Clips</span><span class="nav-badge hot">Auto</span>
+        <span class="nav-icon">✂️</span><span class="nav-label">Long Video → Clips</span><span class="nav-badge hot">Auto</span>
       </li>
       <li class="nav-item" data-tab="clip-generator" onclick="switchTab('clip-generator',this)">
-        <span class="nav-icon">📱</span><span class="nav-label">Auto Clip Generator</span><span class="nav-badge hot">Shorts</span>
+        <span class="nav-icon">📱</span><span class="nav-label">Shorts Generator</span><span class="nav-badge hot">Shorts</span>
       </li>
       <li class="nav-item" data-tab="video-studio" onclick="switchTab('video-studio',this)">
-        <span class="nav-icon">🛡️</span><span class="nav-label">Anti-Copyright Studio</span><span class="nav-badge hot">Bypass Pro</span>
-      </li>
-      <li class="nav-item" data-tab="seo-radar" onclick="switchTab('seo-radar',this)">
-        <span class="nav-icon">🎯</span><span class="nav-label">SEO & Keywords</span>
+        <span class="nav-icon">🛡️</span><span class="nav-label">Video Studio & Assembler</span><span class="nav-badge hot">FFmpeg</span>
       </li>
     </ul>
 
-    <div class="sidebar-section-label">GROWTH & PLANNING</div>
+    <div class="sidebar-section-label">📅 PHASE 4: SCHEDULE & PLAN</div>
     <ul class="nav-links">
+      <li class="nav-item" data-tab="video-pipeline" onclick="switchTab('video-pipeline',this)">
+        <span class="nav-icon">🎬</span><span class="nav-label">Video Pipeline</span><span class="nav-badge hot">Kanban</span>
+      </li>
       <li class="nav-item" data-tab="content-calendar" onclick="switchTab('content-calendar',this)">
         <span class="nav-icon">📅</span><span class="nav-label">Content Calendar</span>
       </li>
       <li class="nav-item" data-tab="revenue-planner" onclick="switchTab('revenue-planner',this)">
         <span class="nav-icon">💰</span><span class="nav-label">Revenue Planner</span>
       </li>
-      <li class="nav-item" data-tab="video-pipeline" onclick="switchTab('video-pipeline',this)">
-        <span class="nav-icon">🎬</span><span class="nav-label">Video Pipeline</span>
-      </li>
     </ul>
 
-    <div class="sidebar-section-label">AUTOMATION</div>
+    <div class="sidebar-section-label">🤖 PHASE 5: AUTOMATE & SCALE</div>
     <ul class="nav-links">
       <li class="nav-item" data-tab="ai-agents" onclick="switchTab('ai-agents',this)">
-        <span class="nav-icon">🤖</span><span class="nav-label">AI Agent Center</span>
+        <span class="nav-icon">🤖</span><span class="nav-label">AI Agent Center</span><span class="nav-badge new">24/7</span>
       </li>
       <li class="nav-item" data-tab="automation-hub" onclick="switchTab('automation-hub',this)">
         <span class="nav-icon">⚙️</span><span class="nav-label">Automation Hub</span>
@@ -702,7 +790,9 @@
 <header class="topbar" id="topbar">
   <div class="topbar-left">
     <button class="menu-btn" onclick="toggleSidebar()">☰</button>
-    <div class="breadcrumb" id="breadcrumb">⚡ Command Center</div>
+    <div class="breadcrumb" id="breadcrumb">⚡ Dashboard</div>
+    <span class="phase-tag" id="topbarPhaseTag">Phase 1: Research</span>
+    <button class="btn-outline btn-sm" onclick="openWelcomeTour(true)" title="5-Step Creator Quickstart Tour" style="padding:3px 8px;font-size:0.74rem;margin-left:8px">❓ Guide</button>
     <div class="channel-vault-selector">
       <span class="vault-icon">📁</span>
       <select id="topbarChannelSelect" onchange="onChannelChange(this.value)" class="vault-dropdown">
@@ -755,6 +845,82 @@
       <h1 class="page-title">Command <span class="gradient-text">Center</span></h1>
       <p class="page-sub">Your complete YouTube intelligence dashboard — real data, AI insights, and instant actions</p>
     </div>
+
+  <!-- SETUP CHECKLIST (First Time & Onboarding) -->
+  <div class="setup-checklist" id="overviewSetupChecklist">
+    <div class="setup-checklist-header">
+      <div>
+        <div class="setup-checklist-title">
+          <span>🏁</span>
+          <span>Creator Quick-Start Checklist</span>
+        </div>
+        <div class="setup-checklist-sub">Complete these 4 quick steps to unlock full automated intelligence:</div>
+      </div>
+      <span class="badge badge-green font-mono text-xs" id="setupProgressBadge">0 / 4 Completed</span>
+    </div>
+    <div class="setup-checklist-grid">
+      <div class="setup-checklist-item" id="checkItemGoogle" onclick="openModal('apiVaultModal')">
+        <div>
+          <div class="setup-checklist-label">1. Connect Channel</div>
+          <div class="setup-checklist-desc" id="checkDescGoogle">Sign in with Google or handle</div>
+        </div>
+        <div class="setup-checklist-dot" id="checkDotGoogle">✓</div>
+      </div>
+      <div class="setup-checklist-item" id="checkItemGroq" onclick="openModal('apiVaultModal')">
+        <div>
+          <div class="setup-checklist-label">2. Groq AI Engine</div>
+          <div class="setup-checklist-desc" id="checkDescGroq">Free sub-300ms Llama 3.3 key</div>
+        </div>
+        <div class="setup-checklist-dot" id="checkDotGroq">✓</div>
+      </div>
+      <div class="setup-checklist-item" id="checkItemAudit" onclick="document.getElementById('auditChannelInput').focus()">
+        <div>
+          <div class="setup-checklist-label">3. Audit Channel</div>
+          <div class="setup-checklist-desc">Run instant forensic analysis</div>
+        </div>
+        <div class="setup-checklist-dot" id="checkDotAudit">✓</div>
+      </div>
+      <div class="setup-checklist-item" id="checkItemViral" onclick="switchTab('viral-radar',document.querySelector('[data-tab=viral-radar]'))">
+        <div>
+          <div class="setup-checklist-label">4. Find Outliers</div>
+          <div class="setup-checklist-desc">Steal proven viral topics</div>
+        </div>
+        <div class="setup-checklist-dot" id="checkDotViral">✓</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIDIQ GUIDE BANNER: overview -->
+  <div class="guide-banner" id="guide-overview">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>What is Dashboard & Why Use It?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-overview')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      <strong>Command Center</strong> gives you instant visibility into your channel's velocity, top-performing outliers, and actionable AI growth signals. Spot immediately if your upload cadence and engagement are on track.
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Check View Velocity:</strong> Look at your 4 core KPI cards to verify algorithm traction.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Audit Any Channel:</strong> Enter your handle or competitor handle in Quick Channel Audit.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. Action Top Outliers:</strong> Click "See All" on viral outliers to deconstruct winning video concepts.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>VidIQ Benchmark:</strong> Channels maintaining >4% engagement and publishing within 2 hours of peak traffic see <strong>34% higher initial browse impressions</strong>.</div>
+    </div>
+  </div>
     <div class="header-actions">
       <span class="live-indicator"><span class="pulse-dot"></span> Intelligence Active</span>
       <button class="btn-outline btn-sm" onclick="refreshOverview()">↻ Refresh</button>
@@ -832,7 +998,7 @@
   <!-- STATS GRID -->
   <div id="overviewStats">
     <div class="grid-4 mb-4" id="statsGrid">
-      <div class="stat-card">
+      <div class="stat-card" data-tooltip="Total subscribed audience. Sustained velocity triggers YouTube's browse features.">
         <div class="stat-icon">👥</div>
         <div class="stat-body">
           <div class="stat-value" id="statSubs">—</div>
@@ -944,7 +1110,22 @@
       </div>
     </div>
 
-    <!-- PIPELINE STATUS -->
+    
+  <!-- NEXT STEP CONNECTOR -->
+  <div class="next-step-bar">
+    <div class="next-step-bar-label">
+      <span style="font-size:1.4rem">🧭</span>
+      <div>
+        <div class="next-step-bar-title">Ready to find breakout video topics?</div>
+        <div class="next-step-bar-sub">Jump to Viral Radar to detect 3x–15x outliers you can legally clone in your niche.</div>
+      </div>
+    </div>
+    <div class="next-step-bar-actions">
+      <button class="btn-primary btn-sm" onclick="switchTab('viral-radar',document.querySelector('[data-tab=viral-radar]'))">🔥 Open Viral Radar →</button> <button class="btn-outline btn-sm" onclick="switchTab('competitor',document.querySelector('[data-tab=competitor]'))">⚔️ Check Competitors →</button> <button class="btn-outline btn-sm" onclick="switchTab('content-studio',document.querySelector('[data-tab=content-studio]'))">✍️ Script with AI →</button>
+    </div>
+  </div>
+
+  <!-- PIPELINE STATUS -->
     <div class="card mb-4">
       <div class="card-header">
         <div>
@@ -1005,6 +1186,38 @@
       <h1 class="page-title">🔥 Viral <span class="gradient-text">Intelligence</span></h1>
       <p class="page-sub">Detect 3x–20x breakout videos. Analyze their viral DNA and steal the winning formula.</p>
     </div>
+
+  <!-- VIDIQ GUIDE BANNER: viral-radar -->
+  <div class="guide-banner" id="guide-viral-radar">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>What is Viral Radar & Why Use It?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-viral-radar')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      <strong>Viral Intelligence (ViewStats & 1of10 Engine)</strong> separates normal videos from <strong>statistical breakout outliers</strong>. When a video hits 3x–15x the channel average, the YouTube algorithm is aggressively pushing that topic. Steal that topic's hook to ride the same algorithmic wave.
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Filter by Multiplier:</strong> Select "🦄 Unicorn (>10x)" or "🔥 Viral (5–10x)" to find extreme winners.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Analyze the Hook:</strong> Paste any YouTube URL in Hook Analyzer to inspect the first 60 seconds.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. 1-Click to Script:</strong> Click "Script →" next to any outlier to pass it directly into Groq AI Studio.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>VidIQ Rule:</strong> Releasing your version of a breakout outlier within 72 hours captures the existing audience interest while the recommendation wave is active.</div>
+    </div>
+  </div>
     <div class="header-actions">
       <button class="btn-outline btn-sm" onclick="loadOutliers()">↻ Refresh Feed</button>
       <button class="btn-primary btn-sm" onclick="openModal('channelVaultModal')">📁 Switch Channel</button>
@@ -1014,22 +1227,22 @@
   <!-- KPI BANNER -->
   <div class="kpi-banner mb-4">
     <div class="kpi-item">
-      <div class="kpi-label">Channel Median</div>
+      <div class="kpi-label" data-tooltip="Typical baseline views of this channel. Anything 3x+ above this is an outlier.">Channel Median ℹ️</div>
       <div class="kpi-value" id="kpiMedian">—</div>
       <div class="kpi-sub">Baseline views</div>
     </div>
     <div class="kpi-item">
-      <div class="kpi-label">Highest Multiplier</div>
+      <div class="kpi-label" data-tooltip="Multiplier over baseline (e.g. 8.4x means 8.4 times typical channel views).">Highest Multiplier ℹ️</div>
       <div class="kpi-value purple" id="kpiMaxMult">—</div>
       <div class="kpi-sub">Best outlier</div>
     </div>
     <div class="kpi-item">
-      <div class="kpi-label">Viral Threshold</div>
+      <div class="kpi-label" data-tooltip="3x the channel median. Videos reaching this threshold cross from subscriber-only to browse recommendations.">Viral Threshold ℹ️</div>
       <div class="kpi-value red" id="kpiViralThresh">—</div>
       <div class="kpi-sub">3x median needed</div>
     </div>
     <div class="kpi-item">
-      <div class="kpi-label">Current VPH</div>
+      <div class="kpi-label" data-tooltip="Views Per Hour right now. High VPH signals active real-time algorithm acceleration.">Current VPH ℹ️</div>
       <div class="kpi-value cyan" id="kpiVph">—</div>
       <div class="kpi-sub">Views per hour</div>
     </div>
@@ -1186,6 +1399,20 @@
       <div class="outlier-grid" id="outlierGrid"></div>
     </div>
   </div>
+
+  <!-- NEXT STEP CONNECTOR -->
+  <div class="next-step-bar">
+    <div class="next-step-bar-label">
+      <span style="font-size:1.4rem">🧭</span>
+      <div>
+        <div class="next-step-bar-title">Found your winning outlier topic?</div>
+        <div class="next-step-bar-sub">Take the viral hook directly into Script & Titles to generate high-retention script options in sub-300ms.</div>
+      </div>
+    </div>
+    <div class="next-step-bar-actions">
+      <button class="btn-primary btn-sm" onclick="switchTab('content-studio',document.querySelector('[data-tab=content-studio]'))">✍️ Script in Content Studio →</button> <button class="btn-outline btn-sm" onclick="switchTab('seo-radar',document.querySelector('[data-tab=seo-radar]'))">🎯 Verify SEO Opportunity First →</button>
+    </div>
+  </div>
 </section>
 
 <!-- ========================================================= -->
@@ -1197,6 +1424,38 @@
       <h1 class="page-title">⚔️ Competitor <span class="gradient-text">Intel</span></h1>
       <p class="page-sub">Side-by-side forensic analysis of multiple channels. Find their gaps and dominate.</p>
     </div>
+
+  <!-- VIDIQ GUIDE BANNER: competitor -->
+  <div class="guide-banner" id="guide-competitor">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>What is Competitor Watch & Why Use It?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-competitor')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      <strong>Competitor Intel</strong> tracks normalized growth, upload cadence, and topic velocity across up to 4 rivals. It reveals <strong>Blue Ocean Topics</strong>—high-search topics your rivals haven't covered or performed poorly on.
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Add Rivals to Vault:</strong> Click "+ Add Competitor" to link 2–4 channels in your exact niche.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Inspect Cross-Channel Table:</strong> Compare Views/Sub and 30-day velocity to see who is gaining ground.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. Claim Blue Ocean Gaps:</strong> Review Blue Ocean topic cards and click "⚡ Script" before competitors jump in.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>VidIQ Strategy:</strong> Competitors with falling VPH on a topic indicate audience fatigue. Don't copy saturated formats—attack the unaddressed questions in their comments.</div>
+    </div>
+  </div>
     <div class="header-actions">
       <button class="btn-primary" onclick="openModal('channelVaultModal')">+ Add Competitor</button>
     </div>
@@ -1336,6 +1595,20 @@
       </div>
     </div>
   </div>
+
+  <!-- NEXT STEP CONNECTOR -->
+  <div class="next-step-bar">
+    <div class="next-step-bar-label">
+      <span style="font-size:1.4rem">🧭</span>
+      <div>
+        <div class="next-step-bar-title">Identified a competitor gap?</div>
+        <div class="next-step-bar-sub">Turn that topic gap into a full script or check search volume before writing.</div>
+      </div>
+    </div>
+    <div class="next-step-bar-actions">
+      <button class="btn-primary btn-sm" onclick="switchTab('content-studio',document.querySelector('[data-tab=content-studio]'))">✍️ Script Winning Topic →</button> <button class="btn-outline btn-sm" onclick="switchTab('seo-radar',document.querySelector('[data-tab=seo-radar]'))">🎯 Check Keyword Opportunity →</button>
+    </div>
+  </div>
 </section>
 
 <!-- ========================================================= -->
@@ -1347,6 +1620,38 @@
       <h1 class="page-title">📊 Channel <span class="gradient-text">Forensic</span></h1>
       <p class="page-sub">Deep dive into any channel: retention health, upload cadence, comment intelligence, and revenue estimates.</p>
     </div>
+
+  <!-- VIDIQ GUIDE BANNER: channel-forensic -->
+  <div class="guide-banner" id="guide-channel-forensic">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>What is Channel Forensic & Why Use It?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-channel-forensic')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      <strong>Channel Forensic</strong> is a deep YouTube Data API diagnostic tool. It uncovers the root cause of stalled channels by analyzing <strong>Sub-to-View velocity</strong>, <strong>upload cadence</strong>, and <strong>comment sentiment</strong>.
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Enter Any @Handle:</strong> Inspect your own channel or any creator you want to reverse-engineer.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Check Sub-to-View Ratio:</strong> >30 views/sub shows strong algorithm push; <10 reveals a content mismatch.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. Harvest Comment Intel:</strong> See Love Signals vs Confusion Signals to pinpoint exactly what viewers want.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>VidIQ Rule of Thumb:</strong> If views are low but comment sentiment is >85% love signals, the content is great but the thumbnail/title packaging is failing. Fix CTR first!</div>
+    </div>
+  </div>
     <div class="header-actions">
       <button class="btn-outline btn-sm" onclick="exportChannelReport()">📄 Export Report</button>
     </div>
@@ -1481,6 +1786,20 @@
       </div>
     </div>
   </div>
+
+  <!-- NEXT STEP CONNECTOR -->
+  <div class="next-step-bar">
+    <div class="next-step-bar-label">
+      <span style="font-size:1.4rem">🧭</span>
+      <div>
+        <div class="next-step-bar-title">Done diagnosing this channel?</div>
+        <div class="next-step-bar-sub">Use these audience insights to craft a video that addresses their top requests.</div>
+      </div>
+    </div>
+    <div class="next-step-bar-actions">
+      <button class="btn-primary btn-sm" onclick="switchTab('content-studio',document.querySelector('[data-tab=content-studio]'))">✍️ Write Script with Audience Intel →</button> <button class="btn-outline btn-sm" onclick="switchTab('seo-radar',document.querySelector('[data-tab=seo-radar]'))">🎯 Find High-Search Tags →</button>
+    </div>
+  </div>
 </section>
 
 <!-- ========================================================= -->
@@ -1492,6 +1811,38 @@
       <h1 class="page-title">✍️ Content <span class="gradient-text">Studio</span></h1>
       <p class="page-sub">AI-powered script writing, hook crafting, title generation, and full video blueprints</p>
     </div>
+
+  <!-- VIDIQ GUIDE BANNER: content-studio -->
+  <div class="guide-banner" id="guide-content-studio">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>What is Script & Titles Studio & Why Use It?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-content-studio')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      Powered by <strong>Groq ultra-fast LPU inference (<300ms)</strong> and Llama 3.3 70B. It crafts high-retention video blueprints, psychology-driven hooks, and high-CTR title variations formatted specifically for YouTube's retention algorithm.
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Select a Viral Recipe:</strong> Pick "🔥 Reverse-Engineer Viral Video", "🎯 10 High-CTR Titles", or "📋 Full 10-Min Blueprint".</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Click "Run AI":</strong> Sub-second output appears directly in the studio console.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. Send Directly to Next Tool:</strong> Use the 1-click bridge buttons to push directly to SEO Radar, Thumbnail Lab, or Kanban.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>VidIQ Retention Rule:</strong> The first 30 seconds dictate 70% of video retention. Never open with a generic logo or greeting—start directly with the high-stakes curiosity question.</div>
+    </div>
+  </div>
     <div class="header-actions">
       <span class="badge badge-pink">⚡ Groq Ultra-Fast</span>
       <button class="btn-primary" onclick="generateFullPackage()">⚡ Generate Full Package</button>
@@ -1658,6 +2009,20 @@
       <div class="grid-3" id="swipeFileGrid"></div>
     </div>
   </div>
+
+  <!-- NEXT STEP CONNECTOR -->
+  <div class="next-step-bar">
+    <div class="next-step-bar-label">
+      <span style="font-size:1.4rem">🧭</span>
+      <div>
+        <div class="next-step-bar-title">Script and titles ready?</div>
+        <div class="next-step-bar-sub">Validate your title's clickability score in SEO Radar or test thumbnail concepts in Thumbnail Lab:</div>
+      </div>
+    </div>
+    <div class="next-step-bar-actions">
+      <button class="btn-primary btn-sm" onclick="switchTab('seo-radar',document.querySelector('[data-tab=seo-radar]'))">🎯 Score Title & Keywords in SEO Radar →</button> <button class="btn-outline btn-sm" onclick="switchTab('thumbnail-lab',document.querySelector('[data-tab=thumbnail-lab]'))">🖼️ Test Thumbnails in Thumbnail Lab →</button> <button class="btn-outline btn-sm" onclick="switchTab('video-pipeline',document.querySelector('[data-tab=video-pipeline]'))">🎬 Add to Video Pipeline →</button>
+    </div>
+  </div>
 </section>
 
 <!-- ========================================================= -->
@@ -1669,6 +2034,38 @@
       <h1 class="page-title">🖼️ Thumbnail <span class="gradient-text">Lab</span></h1>
       <p class="page-sub">A/B test thumbnails, get AI scoring, analyze contrast and emotion. Thumbnails = 60-80% of CTR.</p>
     </div>
+
+  <!-- VIDIQ GUIDE BANNER: thumbnail-lab -->
+  <div class="guide-banner" id="guide-thumbnail-lab">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>What is Thumbnail Lab & Why Use It?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-thumbnail-lab')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      Thumbnails account for <strong>60% to 80% of your click-through rate</strong>. Thumbnail Lab simulates mobile and desktop feeds, evaluates visual contrast, checks emotional expression intensity, and predicts your expected CTR before you publish.
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Upload 2–3 Variants:</strong> Drag & drop your thumbnail variations into Slots A, B, and C.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Click "AI Score All":</strong> Get an instant breakdown of Contrast, Emotion, and Mobile Text Readability.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. Deploy the Winner:</strong> Pick the highest-scoring variant with the boldest mobile pop.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>The 3-Element Rule:</strong> Never put more than 3 visual elements in a thumbnail (e.g. 1 face + 1 object + 3 words of text). Overcrowded thumbnails drop CTR by 40% on mobile screens.</div>
+    </div>
+  </div>
     <div class="header-actions">
       <button class="btn-primary" onclick="scoreAllThumbs()">🔬 Score All</button>
     </div>
@@ -1796,6 +2193,20 @@
       </div>
     </div>
   </div>
+
+  <!-- NEXT STEP CONNECTOR -->
+  <div class="next-step-bar">
+    <div class="next-step-bar-label">
+      <span style="font-size:1.4rem">🧭</span>
+      <div>
+        <div class="next-step-bar-title">Winner thumbnail identified?</div>
+        <div class="next-step-bar-sub">Now move into production — extract viral Shorts or produce your full video in Video Studio:</div>
+      </div>
+    </div>
+    <div class="next-step-bar-actions">
+      <button class="btn-primary btn-sm" onclick="switchTab('long-video-clipper',document.querySelector('[data-tab=long-video-clipper]'))">✂️ Long Video to Clips →</button> <button class="btn-outline btn-sm" onclick="switchTab('clip-generator',document.querySelector('[data-tab=clip-generator]'))">📱 Make Shorts from Scratch →</button> <button class="btn-outline btn-sm" onclick="switchTab('video-pipeline',document.querySelector('[data-tab=video-pipeline]'))">🎬 Add to Pipeline Kanban →</button>
+    </div>
+  </div>
 </section>
 
 <!-- ========================================================= -->
@@ -1830,6 +2241,38 @@
         </button>
       </div>
     </div>
+
+  <!-- VIDIQ GUIDE BANNER: long-video-clipper -->
+  <div class="guide-banner" id="guide-long-video-clipper">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>What is Long Video to Clips Studio & Why Use It?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-long-video-clipper')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      Converts long-form YouTube videos, podcasts, and streams into <strong>5–10 high-retention 9:16 vertical Shorts</strong>. Automatically detects 0:00 retention hooks, centers speaking faces, renders kinetic karaoke subtitles, and enables 1-click batch download or direct YouTube publishing.
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Load Video:</strong> Upload an MP4 file, paste a YouTube link, or test with a built-in showcase preset.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Set Aspect Ratio & Captions:</strong> Choose 9:16 Vertical with Hormozi Bold or MrBeast Dynamic captions.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. Click "Auto-Generate Clips":</strong> Review the 5 best moments and export or upload immediately.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>Synergy Strategy:</strong> Publishing 1–2 Shorts 2 hours after your long-form video drives a <strong>68% increase in long-form browse impressions</strong>.</div>
+    </div>
+  </div>
   </div>
 
   <!-- STUDIO KPI METRICS ROW -->
@@ -2241,6 +2684,20 @@
       </div>
     </div>
   </div>
+
+  <!-- NEXT STEP CONNECTOR -->
+  <div class="next-step-bar">
+    <div class="next-step-bar-label">
+      <span style="font-size:1.4rem">🧭</span>
+      <div>
+        <div class="next-step-bar-title">Finished clipping high-retention Shorts?</div>
+        <div class="next-step-bar-sub">Schedule your clips across the month or track them on the Video Pipeline board:</div>
+      </div>
+    </div>
+    <div class="next-step-bar-actions">
+      <button class="btn-primary btn-sm" onclick="switchTab('content-calendar',document.querySelector('[data-tab=content-calendar]'))">📅 Schedule on Content Calendar →</button> <button class="btn-outline btn-sm" onclick="switchTab('video-pipeline',document.querySelector('[data-tab=video-pipeline]'))">🎬 View in Pipeline Kanban →</button>
+    </div>
+  </div>
 </section>
 
 <!-- ========================================================= -->
@@ -2252,6 +2709,38 @@
       <h1 class="page-title">📱 Auto Clip <span class="gradient-text">Generator</span></h1>
       <p class="page-sub">Convert any script or long-form video into 5–10 viral Shorts automatically. One video → unlimited reach.</p>
     </div>
+
+  <!-- VIDIQ GUIDE BANNER: clip-generator -->
+  <div class="guide-banner" id="guide-clip-generator">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>How is Auto Clip Generator Different?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-clip-generator')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      Unlike the <em>Long Video Clipper</em> (which cuts existing footage), the <strong>Shorts Generator</strong> builds brand-new standalone Shorts from <strong>AI text prompts, scripts, or topics</strong> with neural voiceover and vertical visuals.
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Choose Source:</strong> Paste an AI script from Content Studio, a YouTube URL, or just enter a topic idea.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Pick Voice & Style:</strong> Select neural voiceover and caption style.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. Generate 5 Shorts:</strong> The engine formats 5 distinct hook angles ready for staging.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>Shorts Retention Loop:</strong> Ensure the final phrase of your Short loops seamlessly back into the opening hook for infinite replays.</div>
+    </div>
+  </div>
     <div class="header-actions">
       <button class="btn-primary" onclick="generateAllClips()">⚡ Generate All Clips</button>
     </div>
@@ -2403,6 +2892,20 @@
       </div>
     </div>
   </div>
+
+  <!-- NEXT STEP CONNECTOR -->
+  <div class="next-step-bar">
+    <div class="next-step-bar-label">
+      <span style="font-size:1.4rem">🧭</span>
+      <div>
+        <div class="next-step-bar-title">Shorts generated and ready?</div>
+        <div class="next-step-bar-sub">Push your new Shorts to the production Kanban or schedule daily releases:</div>
+      </div>
+    </div>
+    <div class="next-step-bar-actions">
+      <button class="btn-primary btn-sm" onclick="switchTab('video-pipeline',document.querySelector('[data-tab=video-pipeline]'))">🎬 Push All to Kanban Pipeline →</button> <button class="btn-outline btn-sm" onclick="switchTab('content-calendar',document.querySelector('[data-tab=content-calendar]'))">📅 Plan Daily Releases on Calendar →</button>
+    </div>
+  </div>
 </section>
 
 <!-- ========================================================= -->
@@ -2414,6 +2917,47 @@
       <h1 class="page-title">🎬 Video Studio & <span class="gradient-text">Assembler</span></h1>
       <p class="page-sub">Multi-track timeline sequencer, visual/audio signal modulation, automated loop padding, and FFmpeg batch rendering engine.</p>
     </div>
+
+  <!-- VIDIQ GUIDE BANNER: video-studio -->
+  <div class="guide-banner" id="guide-video-studio">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>What is Video Studio & Assembler?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-video-studio')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      A full multi-track timeline sequencer and signal modulator powered by hardware-accelerated FFmpeg. Stitch voiceover tracks, append lossless tail padding (gameplay/music loops), and apply subtle transforms (zoom, pitch shift, ambient masking) for safe fair-use repurposing.
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Use Quick Presets:</strong> Click "Standard 1080p" or "Fair-Use Transform" to auto-configure all 31 sliders.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Configure Media Slots:</strong> Slot 1 (Voiceover), Slot 2 (Main Video), Slot 3 (Tail Padding).</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. Render or Export .BAT:</strong> Use Intel QuickSync for ultra-cool 5-minute laptop rendering.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>Mandatory Zero-Strike Protocol:</strong> Always upload newly assembled files as <strong>Unlisted</strong>. Wait 48 hours for YouTube's HD/4K copyright checks before making public.</div>
+    </div>
+  </div>
+
+  <!-- QUICK PRESET SELECTOR BAR -->
+  <div class="quick-preset-bar">
+    <span class="quick-preset-label">🚀 1-Click Studio Presets:</span>
+    <button class="quick-preset-btn active" onclick="loadStudioPreset('standard')">📹 Standard 1080p Normal</button>
+    <button class="quick-preset-btn" onclick="loadStudioPreset('fair_use')">🛡️ Maximum Fair-Use Transform</button>
+    <button class="quick-preset-btn" onclick="loadStudioPreset('natok')">🎬 Natok + Gameplay Tail Buffer</button>
+    <button class="quick-preset-btn" onclick="loadStudioPreset('shorts')">📱 9:16 Vertical Shorts Mode</button>
+  </div>
     <div class="header-actions flex gap-2">
       <button class="btn-outline btn-sm" onclick="checkFFmpegStatus()">🔍 Check FFmpeg Engine</button>
       <button class="btn-outline btn-sm" onclick="loadStudioPreset('padding_tdm')">⚡ Load Case Study Preset</button>
@@ -2700,7 +3244,7 @@
           </div>
 
           <!-- RESAMPLING FILTER & MIRROR -->
-          <div class="flex justify-between items-center pt-2" style="border-top:1px solid var(--border)">
+          <div class="flex justify-between items-center pt-2 mb-2" style="border-top:1px solid var(--border)">
             <div>
               <label class="form-label text-xs mb-0">Interpolation Scaling</label>
               <select id="studioScaleFilter" class="select-field text-xs mt-1" onchange="updateStudioState()">
@@ -2717,6 +3261,51 @@
                   <span class="toggle-slider"></span>
                 </label>
               </div>
+            </div>
+          </div>
+
+          <!-- 4 ADVANCED ANTI-COPYRIGHT CONTROLS -->
+          <div class="p-2 card text-xs mb-1" style="background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.2)">
+            <div class="font-bold text-xs text-bright mb-2 flex items-center gap-1">🛡️ 4-Layer Anti-Copyright Engine (Visual & Retention)</div>
+            <div class="flex justify-between items-center mb-2">
+              <div>
+                <strong>🖼️ Ambient Blur Canvas (Picture-in-Picture 85%)</strong>
+                <div class="text-xs text-muted">Centers Natok over blurred motion background (Destroys edge hashes)</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="studioAmbientCanvas" checked onchange="updateStudioState()" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="flex justify-between items-center mb-2">
+              <div>
+                <strong>🎥 Ken Burns Dynamic Floating Wander</strong>
+                <div class="text-xs text-muted">Continuously oscillates X/Y pan (Coordinates change every frame)</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="studioDynamicWander" checked onchange="updateStudioState()" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="flex justify-between items-center mb-2">
+              <div>
+                <strong>✂️ Micro-Scene Trimming (Cut 1.5s every 60s)</strong>
+                <div class="text-xs text-muted">Shatters continuous 60-second Content ID correlation window</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="studioMicroCuts" checked onchange="updateStudioState()" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="flex justify-between items-center">
+              <div>
+                <strong>🔥 Viral Hook Sneak-Peek Intro (First 35s)</strong>
+                <div class="text-xs text-muted">Starts with high-energy climax preview to scramble start fingerprint</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="studioViralHook" checked onchange="updateStudioState()" />
+                <span class="toggle-slider"></span>
+              </label>
             </div>
           </div>
         </div>
@@ -2938,6 +3527,20 @@
       </div>
     </div>
   </div>
+
+  <!-- NEXT STEP CONNECTOR -->
+  <div class="next-step-bar">
+    <div class="next-step-bar-label">
+      <span style="font-size:1.4rem">🧭</span>
+      <div>
+        <div class="next-step-bar-title">Video assembled and ready to publish?</div>
+        <div class="next-step-bar-sub">Add to your Pipeline Kanban or schedule your launch on the Content Calendar:</div>
+      </div>
+    </div>
+    <div class="next-step-bar-actions">
+      <button class="btn-primary btn-sm" onclick="switchTab('video-pipeline',document.querySelector('[data-tab=video-pipeline]'))">🎬 Add to Video Pipeline →</button> <button class="btn-outline btn-sm" onclick="switchTab('content-calendar',document.querySelector('[data-tab=content-calendar]'))">📅 Schedule Launch Date →</button>
+    </div>
+  </div>
 </section>
 
 <!-- ========================================================= -->
@@ -2949,6 +3552,38 @@
       <h1 class="page-title">🎯 SEO & Keyword <span class="gradient-text">Radar</span></h1>
       <p class="page-sub">VidIQ-grade opportunity scoring, title clickability scorer, niche saturation detector, and tag generator.</p>
     </div>
+
+  <!-- VIDIQ GUIDE BANNER: seo-radar -->
+  <div class="guide-banner" id="guide-seo-radar">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>What is SEO & Keyword Radar & Why Use It?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-seo-radar')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      <strong>VidIQ-Grade Opportunity Engine:</strong> Calculates search demand vs ranking difficulty using the formula: <code>Opportunity = Volume × (100 − Competition) / 100</code>. High opportunity keywords give new and mid-sized channels guaranteed organic search traffic.
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Search Target Keywords:</strong> Test topic ideas and look for Opportunity Scores > 65 (Green).</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Score Your Title:</strong> Type your title in the Clickability Scorer to get an instant 0–100 CTR rating.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. Copy Studio Tags:</strong> Click "Generate" on the Auto Tag Generator and copy tags directly to YouTube Studio.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>VidIQ Algorithm Secret:</strong> Titles under 60 characters with strong curiosity gaps or specific numbers drive up to <strong>3.4x higher click-through rates</strong>.</div>
+    </div>
+  </div>
     <div class="header-actions">
       <button class="btn-primary" onclick="runSeoScan()">⚡ Full SEO Scan</button>
     </div>
@@ -3084,6 +3719,20 @@
       </div>
     </div>
   </div>
+
+  <!-- NEXT STEP CONNECTOR -->
+  <div class="next-step-bar">
+    <div class="next-step-bar-label">
+      <span style="font-size:1.4rem">🧭</span>
+      <div>
+        <div class="next-step-bar-title">SEO optimization complete?</div>
+        <div class="next-step-bar-sub">Now pair your high-CTR title with a high-contrast thumbnail in the Thumbnail Lab:</div>
+      </div>
+    </div>
+    <div class="next-step-bar-actions">
+      <button class="btn-primary btn-sm" onclick="switchTab('thumbnail-lab',document.querySelector('[data-tab=thumbnail-lab]'))">🖼️ Test in Thumbnail Lab →</button> <button class="btn-outline btn-sm" onclick="switchTab('content-studio',document.querySelector('[data-tab=content-studio]'))">✍️ Refine Script in Studio →</button> <button class="btn-outline btn-sm" onclick="switchTab('video-pipeline',document.querySelector('[data-tab=video-pipeline]'))">🎬 Push to Pipeline →</button>
+    </div>
+  </div>
 </section>
 
 <!-- ========================================================= -->
@@ -3095,6 +3744,38 @@
       <h1 class="page-title">📅 Content <span class="gradient-text">Calendar</span></h1>
       <p class="page-sub">30/90 day AI-planned content schedule. Balanced mix of viral experiments, SEO traffic, and evergreen content.</p>
     </div>
+
+  <!-- VIDIQ GUIDE BANNER: content-calendar -->
+  <div class="guide-banner" id="guide-content-calendar">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>What is Content Calendar & Why Use It?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-content-calendar')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      <strong>30/90-Day Publication Scheduler:</strong> Maintains optimal upload frequency to maximize algorithmic momentum. Distributes your releases across Long-Form videos, Shorts, and Trend-jacking experiments.
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Click "🤖 AI Plan Month":</strong> Automatically builds a balanced 30-day schedule tailored to your niche.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Add Custom Events:</strong> Schedule custom launch dates with priority tags.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. Balance Your Content:</strong> Aim for 60% Evergreen SEO + 30% Viral Outliers + 10% Trend News.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>Consistency Rule:</strong> Missing an established upload cadence drops recommendation impressions by up to 18%. Use scheduling to stay 2 weeks ahead.</div>
+    </div>
+  </div>
     <div class="header-actions">
       <button class="btn-outline btn-sm" onclick="prevMonth()">← Prev</button>
       <span style="font-size:1rem;font-weight:700;color:var(--text-bright)" id="calMonthLabel">October 2026</span>
@@ -3176,6 +3857,20 @@
       </div>
     </div>
   </div>
+
+  <!-- NEXT STEP CONNECTOR -->
+  <div class="next-step-bar">
+    <div class="next-step-bar-label">
+      <span style="font-size:1.4rem">🧭</span>
+      <div>
+        <div class="next-step-bar-title">Calendar organized and planned?</div>
+        <div class="next-step-bar-sub">Model your projected monthly earnings in Revenue Planner or put posting on autopilot with AI Agents:</div>
+      </div>
+    </div>
+    <div class="next-step-bar-actions">
+      <button class="btn-primary btn-sm" onclick="switchTab('revenue-planner',document.querySelector('[data-tab=revenue-planner]'))">💰 Model Earnings in Revenue Planner →</button> <button class="btn-outline btn-sm" onclick="switchTab('ai-agents',document.querySelector('[data-tab=ai-agents]'))">🤖 Automate with AI Agents →</button>
+    </div>
+  </div>
 </section>
 
 <!-- ========================================================= -->
@@ -3187,6 +3882,48 @@
       <h1 class="page-title">💰 Revenue <span class="gradient-text">Planner</span></h1>
       <p class="page-sub">Complete creator monetization modeler — AdSense, sponsorships, affiliate deals, and digital product sales with real-time projections.</p>
     </div>
+
+  <!-- VIDIQ GUIDE BANNER: revenue-planner -->
+  <div class="guide-banner" id="guide-revenue-planner">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>What is Revenue Planner & Why Use It?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-revenue-planner')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      A full creator financial modeler calculating <strong>4 distinct revenue streams</strong>: AdSense, brand sponsorships, affiliate marketing, and digital products. Adjust views and niche CPM sliders to forecast exact milestone timelines.
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Choose a Scenario:</strong> Click "🌱 Starter (50K views)", "🚀 Growth (250K views)", or "🔥 Full-Time (1.5M views)".</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Select Your Niche:</strong> Check CPM benchmarks (Finance $28 RPM vs Gaming $2.5 RPM).</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. Review Milestone Gap:</strong> See exactly how many views or subscribers you need to reach <section class="tab-content" id="tab-revenue-planner">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">💰 Revenue <span class="gradient-text">Planner</span></h1>
+      <p class="page-sub">Complete creator monetization modeler — AdSense, sponsorships, affiliate deals, and digital product sales with real-time projections.</p>
+    </div>,000/mo or <section class="tab-content" id="tab-revenue-planner">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">💰 Revenue <span class="gradient-text">Planner</span></h1>
+      <p class="page-sub">Complete creator monetization modeler — AdSense, sponsorships, affiliate deals, and digital product sales with real-time projections.</p>
+    </div>0,000/mo.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>Monetization Secret:</strong> AdSense typically makes up only 20%–30% of a top creator's income. High-intent affiliate links and sponsorships 3x to 5x your effective RPM.</div>
+    </div>
+  </div>
     <div class="header-actions">
       <button class="btn-success" onclick="calculateRevenue()">💰 Recalculate Projections</button>
     </div>
@@ -3402,6 +4139,20 @@
       </div>
     </div>
   </div>
+
+  <!-- NEXT STEP CONNECTOR -->
+  <div class="next-step-bar">
+    <div class="next-step-bar-label">
+      <span style="font-size:1.4rem">🧭</span>
+      <div>
+        <div class="next-step-bar-title">Financial targets established?</div>
+        <div class="next-step-bar-sub">Activate autonomous background agents to scale production without increasing work hours:</div>
+      </div>
+    </div>
+    <div class="next-step-bar-actions">
+      <button class="btn-primary btn-sm" onclick="switchTab('ai-agents',document.querySelector('[data-tab=ai-agents]'))">🤖 Activate AI Agents →</button> <button class="btn-outline btn-sm" onclick="switchTab('automation-hub',document.querySelector('[data-tab=automation-hub]'))">⚙️ Configure Automation Webhooks →</button>
+    </div>
+  </div>
 </section>
 
 <!-- ========================================================= -->
@@ -3413,6 +4164,50 @@
       <h1 class="page-title">🎬 Video <span class="gradient-text">Pipeline</span></h1>
       <p class="page-sub">Visual Kanban workflow — drag and drop videos through production stages.</p>
     </div>
+
+  <!-- VIDIQ GUIDE BANNER: video-pipeline -->
+  <div class="guide-banner" id="guide-video-pipeline">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>What is Video Pipeline & Why Use It?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-video-pipeline')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      Your visual drag-and-drop production board. Move videos through 4 distinct production stages: <strong>Ideas & Outliers ➔ Scripting ➔ Production & Edit ➔ Published & Live</strong>. Prevents creative bottlenecks and ensures you always have videos staged ahead of time.
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Add Video Project:</strong> Click "+ New Video Project" or push directly from Content Studio or Viral Radar.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Drag & Drop:</strong> Advance cards horizontally as your voiceover, thumbnail, and edit are completed.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. Track Status:</strong> Cards store target keywords, priority badges, and estimated launch dates.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>VidIQ Creator Habit:</strong> Keep at least 3 scripted projects in the "Scripting" column so you never miss an upload deadline.</div>
+    </div>
+  </div>
+
+      <!-- Empty state ghost guide -->
+      <div class="empty-state-card mb-3" id="kanbanEmptyGuide">
+        <span class="empty-state-icon">🎬</span>
+        <div class="empty-state-title">Your Production Pipeline is Ready!</div>
+        <div class="empty-state-desc">Drag and drop cards across columns as you script, edit, and publish. Add your first video project to get started:</div>
+        <div class="empty-state-actions">
+          <button class="btn-primary btn-sm" onclick="openModal('newVideoModal')">+ New Video Project</button>
+          <button class="btn-outline btn-sm" onclick="switchTab('viral-radar',document.querySelector('[data-tab=viral-radar]'))">🔥 Find Ideas in Viral Radar</button>
+          <button class="btn-outline btn-sm" onclick="switchTab('content-studio',document.querySelector('[data-tab=content-studio]'))">✍️ Script with AI Studio</button>
+        </div>
+      </div>
     <div class="header-actions">
       <button class="btn-primary" onclick="openModal('newVideoModal')">+ New Video Project</button>
     </div>
@@ -3459,6 +4254,38 @@
       <h1 class="page-title">🤖 AI Agent <span class="gradient-text">Center</span></h1>
       <p class="page-sub">Autonomous AI workers operating 24/7. Research, script, thumbnail, and publish on autopilot.</p>
     </div>
+
+  <!-- VIDIQ GUIDE BANNER: ai-agents -->
+  <div class="guide-banner" id="guide-ai-agents">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>What is AI Agent Center & Why Use It?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-ai-agents')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      4 specialized autonomous AI workers operating 24/7 on your channel: <strong>TrendScout</strong> (hourly breakout detection), <strong>ScriptWriter</strong> (auto-drafting viral outlines), <strong>ThumbGen</strong> (thumbnail brief creation), and <strong>GrowthAuditor</strong> (weekly diagnostic scorecard).
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Toggle Active Agents:</strong> Turn on agents according to your automation requirements.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Trigger On-Demand Runs:</strong> Click "▶ Run Now" on any agent to immediately fetch new data.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. Monitor the Live Log:</strong> Inspect real-time actions and alerts dispatched by the background daemons.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>Automation Loop:</strong> When TrendScout detects a 5x outlier, it triggers ScriptWriter automatically so you wake up to completed scripts in Content Studio.</div>
+    </div>
+  </div>
     <div class="header-actions">
       <button class="btn-primary" onclick="startAllAgents()">▶ Start All Agents</button>
     </div>
@@ -3569,6 +4396,20 @@
       </div>
     </div>
   </div>
+
+  <!-- NEXT STEP CONNECTOR -->
+  <div class="next-step-bar">
+    <div class="next-step-bar-label">
+      <span style="font-size:1.4rem">🧭</span>
+      <div>
+        <div class="next-step-bar-title">Agents configured?</div>
+        <div class="next-step-bar-sub">Connect webhooks and MCP daemons in Automation Hub or run local Python multi-agent scripts:</div>
+      </div>
+    </div>
+    <div class="next-step-bar-actions">
+      <button class="btn-primary btn-sm" onclick="switchTab('automation-hub',document.querySelector('[data-tab=automation-hub]'))">⚙️ Open Automation Hub →</button> <button class="btn-outline btn-sm" onclick="switchTab('github-resources',document.querySelector('[data-tab=github-resources]'))">⭐ View Local Repositories →</button>
+    </div>
+  </div>
 </section>
 
 <!-- ========================================================= -->
@@ -3580,6 +4421,38 @@
       <h1 class="page-title">⚙️ Automation <span class="gradient-text">Hub</span></h1>
       <p class="page-sub">Connect webhooks, configure n8n & Make.com workflows, and manage end-to-end video publishing daemons.</p>
     </div>
+
+  <!-- VIDIQ GUIDE BANNER: automation-hub -->
+  <div class="guide-banner" id="guide-automation-hub">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>What is Automation Hub & Why Use It?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-automation-hub')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      Your integration bridge connecting the YT AutoPilot web dashboard to external workflow daemons: <strong>n8n workflows, Make.com webhooks, Zapier integrations, and Claude Desktop MCP servers</strong> for hands-free publishing.
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Copy Webhook Endpoints:</strong> Use the dedicated endpoint URLs to trigger uploads from Make.com or n8n.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Test Payload Dispatch:</strong> Click "Dispatch Test" to verify JSON payload delivery.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. Connect Claude Desktop:</strong> Point your Claude MCP server to <code>mcp_config/claude_desktop_config.json</code>.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>Daemon Security:</strong> All endpoints run locally or behind authorized API key tokens for secure video pipeline handling.</div>
+    </div>
+  </div>
     <div class="header-actions">
       <button class="btn-primary" onclick="testWebhooks()">⚡ Test All Webhooks</button>
     </div>
@@ -3708,6 +4581,20 @@
       <button class="btn-outline btn-sm w-100" onclick="testMcp('Uploader')">Verify Connection</button>
     </div>
   </div>
+
+  <!-- NEXT STEP CONNECTOR -->
+  <div class="next-step-bar">
+    <div class="next-step-bar-label">
+      <span style="font-size:1.4rem">🧭</span>
+      <div>
+        <div class="next-step-bar-title">Need local code execution tools?</div>
+        <div class="next-step-bar-sub">Access the 5 vendored GitHub automation repositories directly in your workspace:</div>
+      </div>
+    </div>
+    <div class="next-step-bar-actions">
+      <button class="btn-primary btn-sm" onclick="switchTab('github-resources',document.querySelector('[data-tab=github-resources]'))">⭐ Explore GitHub Resources →</button>
+    </div>
+  </div>
 </section>
 
 <!-- ========================================================= -->
@@ -3719,6 +4606,38 @@
       <h1 class="page-title">⭐ GitHub <span class="gradient-text">Resources</span></h1>
       <p class="page-sub">5 vendored repositories + 12 curated open-source automation tools, all ready to run locally.</p>
     </div>
+
+  <!-- VIDIQ GUIDE BANNER: github-resources -->
+  <div class="guide-banner" id="guide-github-resources">
+    <div class="guide-banner-header">
+      <div class="guide-banner-title">
+        <span>💡</span>
+        <span>What is GitHub Resources & Why Use It?</span>
+      </div>
+      <button class="guide-banner-toggle" onclick="toggleGuideBanner('guide-github-resources')">Toggle Guide ▾</button>
+    </div>
+    <div class="guide-banner-why">
+      Direct access to <strong>5 complete vendored repositories in <code>/repos/</code></strong> and 12 curated open-source tools: Tubegent autonomous multi-agent system, YouTube Data API MCP server, word-for-word transcript scrapers, and auto-upload daemons.
+    </div>
+    <div class="guide-banner-steps">
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">1</div>
+        <div><strong>1. Filter by Tool Type:</strong> Select "Vendored Repos", "MCP Servers", or "Python CLI".</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">2</div>
+        <div><strong>2. Run Local Python Scripts:</strong> Execute multi-agent teams directly with <code>python run_local_agents.py --run tubegent</code>.</div>
+      </div>
+      <div class="guide-banner-step">
+        <div class="guide-banner-num">3</div>
+        <div><strong>3. Link to Claude Desktop:</strong> Use the ready-to-run MCP server configs to control YouTube Data from Claude.</div>
+      </div>
+    </div>
+    <div class="guide-banner-tip">
+      <span>🎯</span>
+      <div><strong>Offline Capability:</strong> All 5 vendored repositories run locally on your machine with zero cloud lock-in.</div>
+    </div>
+  </div>
     <div class="header-actions">
       <div class="filter-pills" id="repoFilters">
         <button class="pill active" onclick="filterRepos('all',this)">All (17)</button>

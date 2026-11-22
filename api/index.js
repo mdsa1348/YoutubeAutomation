@@ -65,6 +65,8 @@ function resolveVideoPath(filePath) {
   const userHome = process.env.USERPROFILE || process.env.HOME || 'C:\\Users\\Sabbir';
   const candidateDirs = [
     ROOT_DIR,
+    'D:\\natokes',
+    'F:\\Downloads',
     path.join(userHome, 'Downloads'),
     path.join(userHome, 'Desktop'),
     path.join(userHome, 'Videos'),
@@ -464,15 +466,50 @@ module.exports = async (req, res) => {
   if (action === 'process_anti_copyright') {
     const rawMain = (body && body.main_video) || query.main_video || '';
     const rawTail = (body && body.tail_video) || query.tail_video || '';
+    const rawIntro = (body && body.intro_video) || query.intro_video || '';
+
     const mainVideo = resolveVideoPath(rawMain);
     const tailVideo = resolveVideoPath(rawTail);
-    const trimStart = (body && body.trim_start) || query.trim_start || '00:00:30';
+    const introVideo = resolveVideoPath(rawIntro);
+
+    const trimStart = (body && body.trim_start) || query.trim_start || '00:00:00';
     const trimEnd = (body && body.trim_end) || query.trim_end || '';
+    const trimStartSec = parseFloat((body && body.trim_start_sec) || parseTimeToSeconds(trimStart) || 0);
+    const trimEndSec = parseFloat((body && body.trim_end_sec) || parseTimeToSeconds(trimEnd) || 0);
+
     const cropPercent = parseFloat((body && body.crop_percent) || query.crop_percent || 2);
     const pitchShift = parseFloat((body && body.pitch_shift) || query.pitch_shift || 1.025);
     const fps = parseInt((body && body.fps) || query.fps || 30);
     const colorShift = (body && body.color_shift) !== undefined ? !!body.color_shift : true;
-    const hwaccel = (body && body.hwaccel) || query.hwaccel || 'qsv'; // 'qsv' | 'ultrafast' | 'cpu'
+    const isMirror = (body && body.mirror) !== undefined ? !!body.mirror : false;
+    const isVoiceFilter = (body && body.voice_filter) !== undefined ? !!body.voice_filter : false;
+    const isMasking = (body && body.ambient_masking) !== undefined ? !!body.ambient_masking : false;
+    const hwaccel = (body && body.hwaccel) || query.hwaccel || 'qsv';
+
+    // Song cutting options
+    const isSongCut = (body && body.song_cut_active) !== undefined ? !!body.song_cut_active : false;
+    const songStart = parseFloat((body && body.song_start) || 0);
+    const songEnd = parseFloat((body && body.song_end) || 0);
+    const songMode = (body && body.song_mode) || 'mute';
+
+    // Tail & Intro options
+    const tailActive = (body && body.tail_active) !== undefined ? !!body.tail_active : false;
+    const tailTrimStart = parseFloat((body && body.tail_trim_start) || 0);
+    const tailDuration = parseFloat((body && body.tail_duration) || 1305);
+
+    const introActive = (body && body.intro_active) !== undefined ? !!body.intro_active : false;
+    const introTrimStart = parseFloat((body && body.intro_trim_start) || 0);
+    const introDuration = parseFloat((body && body.intro_duration) || 15);
+
+    // 4 Advanced Anti-Copyright Controls
+    const microCuts = (body && body.micro_cuts) !== undefined ? !!body.micro_cuts : true;
+    const cutInterval = parseFloat((body && body.cut_interval) || 60);
+    const cutDuration = parseFloat((body && body.cut_duration) || 1.5);
+    const ambientCanvas = (body && body.ambient_canvas) !== undefined ? !!body.ambient_canvas : true;
+    const dynamicWander = (body && body.dynamic_wander) !== undefined ? !!body.dynamic_wander : true;
+    const viralHook = (body && body.viral_hook) !== undefined ? !!body.viral_hook : true;
+    const hookStartSec = parseFloat((body && body.hook_start_sec) || 0);
+    const hookDurationSec = parseFloat((body && body.hook_duration_sec) || 35);
 
     if (!mainVideo) {
       return res.status(400).json({ success: false, error: 'Main video (Natok / Content) required' });
@@ -485,17 +522,58 @@ module.exports = async (req, res) => {
     const finalMerged = path.join(VIDEOS_DIR, `final_anti_copyright_${timestamp}.mp4`);
     const concatList = path.join(tempDir, `concat_${timestamp}.txt`);
 
-    // Build Video Filter
-    const cropFactor = (1 - (cropPercent / 100)).toFixed(3);
-    let vf = `crop=in_w*${cropFactor}:in_h*${cropFactor},scale=1920:1080:flags=fast_bilinear,fps=${fps}`;
-    if (colorShift) {
-      vf += ',eq=contrast=1.03:brightness=0.01:saturation=1.05';
+    // 1. Build Visual & Audio Filters
+    let vPre = '[0:v]';
+    let aPre = '';
+
+    if (microCuts && cutInterval > 5 && cutDuration > 0) {
+      const keepTime = (cutInterval - cutDuration).toFixed(2);
+      vPre += `select='not(between(mod(t,${cutInterval}),${keepTime},${cutInterval}))',setpts=N/FRAME_RATE/TB,`;
+      aPre += `aselect='not(between(mod(t,${cutInterval}),${keepTime},${cutInterval}))',asetpts=N/SR/TB,`;
     }
 
-    // Build Audio Filter (subtle pitch shift without phase artifact delay)
+    let filterComplex = '';
+    if (ambientCanvas) {
+      let wanderCrop = `iw*0.92:ih*0.92:(in_w-out_w)/2:(in_h-out_h)/2`;
+      if (dynamicWander) {
+        wanderCrop = `iw*0.92:ih*0.92:(in_w-out_w)/2+((in_w-out_w)/3)*sin(2*PI*t/25):(in_h-out_h)/2+((in_h-out_h)/3)*cos(2*PI*t/25)`;
+      }
+      filterComplex = `${vPre}split=2[v_bg][v_fg];` +
+        `[v_bg]scale=1920:1080:flags=fast_bilinear,boxblur=25:5,eq=brightness=-0.15[bg];` +
+        `[v_fg]crop=${wanderCrop},scale=1632:918:flags=fast_bilinear`;
+      if (isMirror) filterComplex += ',hflip';
+      if (colorShift) filterComplex += ',eq=contrast=1.03:brightness=0.01:saturation=1.05';
+      filterComplex += `[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,fps=${fps},setsar=1[v]`;
+    } else {
+      const cropFactor = (1 - (cropPercent / 100)).toFixed(4);
+      let vf = `${vPre}crop=iw*${cropFactor}:ih*${cropFactor}:(iw-ow)/2:(ih-oh)/2,scale=1920:1080:flags=fast_bilinear`;
+      if (isMirror) vf += ',hflip';
+      vf += `,fps=${fps}`;
+      if (colorShift) vf += ',eq=contrast=1.03:brightness=0.01:saturation=1.05';
+      vf += ',setsar=1[v]';
+      filterComplex = vf;
+    }
+
+    // 2. Build Audio Filters (Pitch alteration with zero time drift)
     const rate = Math.round(44100 * pitchShift);
-    const tempo = (1 / pitchShift).toFixed(3);
-    const af = `asetrate=${rate},aresample=44100,atempo=${tempo}`;
+    const tempo = (1 / pitchShift).toFixed(4);
+    let af = `${aPre}asetrate=${rate},aresample=44100,atempo=${tempo}`;
+
+    if (isVoiceFilter) {
+      af += ',highpass=f=220,lowpass=f=3400';
+    }
+    if (isMasking) {
+      af += ',volume=0.98';
+    }
+
+    // Apply Mute during middle song if enabled
+    if (isSongCut && songMode === 'mute' && songEnd > songStart) {
+      const relStart = Math.max(0, songStart - trimStartSec);
+      const relEnd = Math.max(relStart + 0.1, songEnd - trimStartSec);
+      af += `,volume=enable='between(t,${relStart},${relEnd})':volume=0`;
+    }
+
+    filterComplex += `;[0:a]${af}[a]`;
 
     // Encoder settings
     let vcodecArgs = ['-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '23', '-threads', '3'];
@@ -507,15 +585,13 @@ module.exports = async (req, res) => {
 
     // Step 1 Args
     const step1Args = ['-y'];
-    if (trimStart) step1Args.push('-ss', trimStart);
-    if (trimEnd) step1Args.push('-to', trimEnd);
-    step1Args.push('-i', mainVideo, '-filter_complex', `[0:v]${vf}[v];[0:a]${af}[a]`, '-map', '[v]', '-map', '[a]');
+    if (trimStartSec > 0) step1Args.push('-ss', String(trimStartSec));
+    if (trimEndSec > trimStartSec) step1Args.push('-to', String(trimEndSec));
+    step1Args.push('-i', mainVideo, '-filter_complex', filterComplex, '-map', '[v]', '-map', '[a]');
     step1Args.push(...vcodecArgs);
-    step1Args.push('-c:a', 'aac', '-b:a', '128k', processedMain);
+    step1Args.push('-video_track_timescale', '15360', '-c:a', 'aac', '-ar', '44100', '-ac', '2', '-b:a', '128k', processedMain);
 
     let targetDurationSec = 0;
-    const trimStartSec = parseTimeToSeconds(trimStart);
-    const trimEndSec = parseTimeToSeconds(trimEnd);
     if (trimEndSec > trimStartSec) {
       targetDurationSec = trimEndSec - trimStartSec;
     }
@@ -545,7 +621,6 @@ module.exports = async (req, res) => {
       lastStderr += msg;
       if (lastStderr.length > 2000) lastStderr = lastStderr.slice(-1000);
 
-      // Detect duration if not provided in trimEnd
       if (!targetDurationSec) {
         const mDur = msg.match(/Duration:\s*(\d{2}):(\d{2}):(\d{2})/);
         if (mDur) {
@@ -573,7 +648,6 @@ module.exports = async (req, res) => {
 
         if (targetDurationSec > 0) {
           statusData.total_time = formatDurationHuman(targetDurationSec);
-          // Scale Step 1 smoothly from 2% to 92%
           const step1Ratio = Math.min(1, Math.max(0, curSec / targetDurationSec));
           statusData.percent = Math.min(92, Math.max(2, Math.round(step1Ratio * 92)));
 
@@ -597,52 +671,147 @@ module.exports = async (req, res) => {
         return;
       }
 
-      // Step 2: Merge with Tail if provided
-      if (tailVideo && fs.existsSync(tailVideo)) {
+      // Step 2: Assemble Sequence with exact timescale normalization
+      const hasTail = tailActive && tailVideo && fs.existsSync(tailVideo);
+      const hasHook = viralHook && targetDurationSec > 120;
+      const hasIntro = introActive && introVideo && fs.existsSync(introVideo);
+
+      if (hasTail || hasIntro || hasHook) {
         statusData.step = '2/2';
-        statusData.step_name = 'Instant Stream-Copy Merging with Gameplay Tail';
-        statusData.percent = 94; statusData.eta = '5s';
+        statusData.step_name = 'Instant Stream-Copy Sequence Assembly';
+        statusData.percent = 94;
+        statusData.eta = '5s';
         try { fs.writeFileSync(STATUS_FILE, JSON.stringify(statusData, null, 2), 'utf-8'); } catch (e) {}
 
-        const normalizedTail = path.join(tempDir, `norm_tail_${timestamp}.mp4`);
-        // Fast-normalize tail timebase and audio sample rate to prevent timestamp corruption
-        const normProc = spawn(ffmpegBin, [
-          '-y', '-i', tailVideo,
-          '-c:v', 'libx264', '-preset', 'ultrafast', '-r', '30', '-video_track_timescale', '15360',
-          '-c:a', 'aac', '-ar', '44100', '-b:a', '128k',
-          normalizedTail
-        ]);
+        const sequenceFiles = [];
+        const tempClipsToClean = [processedMain];
 
-        normProc.on('close', () => {
-          const listContent = `file '${processedMain.replace(/\\/g, '/')}'\nfile '${normalizedTail.replace(/\\/g, '/')}'\n`;
-          fs.writeFileSync(concatList, listContent, 'utf-8');
+        const doConcat = () => {
+          sequenceFiles.push(processedMain);
 
-          const proc2 = spawn(ffmpegBin, ['-y', '-f', 'concat', '-safe', '0', '-i', concatList, '-c', 'copy', finalMerged]);
-          proc2.on('close', (code2) => {
-            if (code2 === 0) {
+          const finishMerge = () => {
+            const listContent = sequenceFiles.map(f => `file '${f.replace(/\\/g, '/')}'`).join('\n') + '\n';
+            fs.writeFileSync(concatList, listContent, 'utf-8');
+            tempClipsToClean.push(concatList);
+
+            const procConcat = spawn(ffmpegBin, [
+              '-y', '-f', 'concat', '-safe', '0', '-i', concatList,
+              '-c', 'copy', '-movflags', '+faststart',
+              finalMerged
+            ]);
+
+            procConcat.on('close', (codeC) => {
+              const isSuccess = codeC === 0 && fs.existsSync(finalMerged);
+              const resultFile = isSuccess ? finalMerged : processedMain;
+
               statusData.status = 'completed';
-              statusData.percent = 100; statusData.eta = 'Done';
-              statusData.output_file = `output/videos/${path.basename(finalMerged)}`;
-              statusData.final_path = finalMerged;
+              statusData.percent = 100;
+              statusData.eta = 'Done';
+              statusData.output_file = `output/videos/${path.basename(resultFile)}`;
+              statusData.final_path = resultFile;
+
               try {
-                if (fs.existsSync(processedMain)) fs.unlinkSync(processedMain);
-                if (fs.existsSync(normalizedTail)) fs.unlinkSync(normalizedTail);
-                if (fs.existsSync(concatList)) fs.unlinkSync(concatList);
+                tempClipsToClean.forEach(f => { if (fs.existsSync(f) && f !== resultFile) fs.unlinkSync(f); });
               } catch (e) {}
-            } else {
-              statusData.status = 'completed';
-              statusData.percent = 100; statusData.eta = 'Done';
-              statusData.output_file = `output/videos/${path.basename(processedMain)}`;
-              statusData.final_path = processedMain;
+
+              try { fs.writeFileSync(STATUS_FILE, JSON.stringify(statusData, null, 2), 'utf-8'); } catch (e) {}
+            });
+          };
+
+          if (hasTail) {
+            const normTail = path.join(tempDir, `norm_tail_${timestamp}.mp4`);
+            tempClipsToClean.push(normTail);
+
+            const tailArgs = ['-y'];
+            if (tailTrimStart > 0) tailArgs.push('-ss', String(tailTrimStart));
+            if (tailDuration > 0) tailArgs.push('-t', String(tailDuration));
+            tailArgs.push(
+              '-i', tailVideo,
+              '-vf', 'scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(ih-oh)/2,fps=30,setsar=1',
+              '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '23',
+              '-video_track_timescale', '15360',
+              '-c:a', 'aac', '-ar', '44100', '-ac', '2', '-b:a', '128k',
+              normTail
+            );
+
+            const tailProc = spawn(ffmpegBin, tailArgs);
+            tailProc.on('close', (codeT) => {
+              if (codeT === 0 && fs.existsSync(normTail)) {
+                sequenceFiles.push(normTail);
+              }
+              finishMerge();
+            });
+          } else {
+            finishMerge();
+          }
+        };
+
+        const assembleWithHook = () => {
+          if (hasHook) {
+            const normHook = path.join(tempDir, `norm_hook_${timestamp}.mp4`);
+            tempClipsToClean.push(normHook);
+            const hookStart = hookStartSec > 0 ? hookStartSec : Math.round(trimStartSec + targetDurationSec * 0.45);
+            const hookVf = ambientCanvas
+              ? 'split=2[h_bg][h_fg];[h_bg]scale=1920:1080:flags=fast_bilinear,boxblur=25:5,eq=brightness=-0.15[bg];[h_fg]crop=iw*0.92:ih*0.92:(in_w-out_w)/2:(in_h-out_h)/2,scale=1632:918:flags=fast_bilinear[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,fps=30,setsar=1'
+              : 'crop=iw*0.92:ih*0.92:(iw-ow)/2:(ih-oh)/2,scale=1920:1080:flags=fast_bilinear,fps=30,setsar=1';
+            const hookAf = 'asetrate=45202,aresample=44100,atempo=0.9756,highpass=f=220,lowpass=f=3400,volume=0.98';
+
+            const hookArgs = [
+              '-y', '-ss', String(hookStart), '-t', String(hookDurationSec),
+              '-i', mainVideo,
+              '-filter_complex', `[0:v]${hookVf}[v];[0:a]${hookAf}[a]`,
+              '-map', '[v]', '-map', '[a]',
+              '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '23',
+              '-video_track_timescale', '15360',
+              '-c:a', 'aac', '-ar', '44100', '-ac', '2', '-b:a', '128k',
+              normHook
+            ];
+
+            const hookProc = spawn(ffmpegBin, hookArgs);
+            hookProc.on('close', (codeH) => {
+              if (codeH === 0 && fs.existsSync(normHook)) {
+                sequenceFiles.push(normHook);
+              }
+              doConcat();
+            });
+          } else {
+            doConcat();
+          }
+        };
+
+        if (hasIntro) {
+          const normIntro = path.join(tempDir, `norm_intro_${timestamp}.mp4`);
+          tempClipsToClean.push(normIntro);
+
+          const introArgs = ['-y'];
+          if (introTrimStart > 0) introArgs.push('-ss', String(introTrimStart));
+          if (introDuration > 0) introArgs.push('-t', String(introDuration));
+          introArgs.push(
+            '-i', introVideo,
+            '-vf', 'scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(ih-oh)/2,fps=30,setsar=1',
+            '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '23',
+            '-video_track_timescale', '15360',
+            '-c:a', 'aac', '-ar', '44100', '-ac', '2', '-b:a', '128k',
+            normIntro
+          );
+
+          const introProc = spawn(ffmpegBin, introArgs);
+          introProc.on('close', (codeI) => {
+            if (codeI === 0 && fs.existsSync(normIntro)) {
+              sequenceFiles.push(normIntro);
             }
-            try { fs.writeFileSync(STATUS_FILE, JSON.stringify(statusData, null, 2), 'utf-8'); } catch (e) {}
+            assembleWithHook();
           });
-        });
+        } else {
+          assembleWithHook();
+        }
+
       } else {
-        // No tail video, rename processedMain to finalMerged
+        // No tail or intro, rename processedMain to finalMerged
         fs.renameSync(processedMain, finalMerged);
         statusData.status = 'completed';
-        statusData.percent = 100; statusData.eta = 'Done';
+        statusData.percent = 100;
+        statusData.eta = 'Done';
         statusData.output_file = `output/videos/${path.basename(finalMerged)}`;
         statusData.final_path = finalMerged;
         try { fs.writeFileSync(STATUS_FILE, JSON.stringify(statusData, null, 2), 'utf-8'); } catch (e) {}

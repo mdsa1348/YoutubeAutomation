@@ -3676,14 +3676,32 @@ async function executeStudioRender() {
   const successFilename = document.getElementById('studioSuccessFilename');
   const downloadBtn = document.getElementById('studioDownloadBtn');
 
+  const t1Active = document.getElementById('track1Active')?.checked ?? false;
+  const t1File = (document.getElementById('track1File')?.value || '').trim();
+  const t1Trim = Math.max(0, parseFloat(document.getElementById('track1TrimStart')?.value) || 0);
+  const t1Dur = Math.max(1, parseFloat(document.getElementById('track1Duration')?.value) || 15);
+
   const mainFile = (document.getElementById('track2File')?.value || 'natok_episode_02.mp4').trim();
-  const tailFile = (document.getElementById('track3File')?.value || 'pubg_tdm_loop_22m.mp4').trim();
-  const trimStart = Math.max(0, parseFloat(document.getElementById('track2TrimStart')?.value) || 25);
+  const trimStart = Math.max(0, parseFloat(document.getElementById('track2TrimStart')?.value) || 0);
   const trimEnd = Math.max(trimStart + 1, parseFloat(document.getElementById('track2TrimEnd')?.value) || 1470);
+
+  const isSongCut = document.getElementById('track2SongCutActive')?.checked ?? false;
+  const songStart = Math.max(trimStart, parseFloat(document.getElementById('track2SongStart')?.value) || 600);
+  const songEnd = Math.max(songStart + 1, parseFloat(document.getElementById('track2SongEnd')?.value) || 780);
+  const songMode = document.querySelector('input[name="songCutMode"]:checked')?.value || 'slice';
+
+  const t3Active = document.getElementById('track3Active')?.checked ?? false;
+  const tailFile = (document.getElementById('track3File')?.value || 'pubg_tdm_loop_22m.mp4').trim();
+  const t3Trim = Math.max(0, parseFloat(document.getElementById('track3TrimStart')?.value) || 0);
+  const t3Dur = Math.max(1, parseFloat(document.getElementById('track3Duration')?.value) || 1305);
+
   const zoomVal = parseFloat(document.getElementById('studioZoomRange')?.value || 2.0);
   const pitchVal = parseFloat(document.getElementById('studioPitchRange')?.value || 1.025);
   const fpsVal = parseInt(document.getElementById('studioTargetFps')?.value || 30);
   const hwaccel = document.getElementById('studioHwAccelSelect')?.value || 'qsv';
+  const isMirror = document.getElementById('studioMirrorToggle')?.checked ?? false;
+  const isVoiceFilter = document.getElementById('studioVoiceFilter')?.checked ?? false;
+  const isMasking = document.getElementById('studioAmbientMasking')?.checked ?? false;
 
   const fmtTrim = (sec) => {
     const h = Math.floor(sec / 3600).toString().padStart(2, '0');
@@ -3711,14 +3729,37 @@ async function executeStudioRender() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        intro_active: t1Active,
+        intro_video: t1File,
+        intro_trim_start: t1Trim,
+        intro_duration: t1Dur,
         main_video: mainFile,
-        tail_video: tailFile,
         trim_start: fmtTrim(trimStart),
         trim_end: fmtTrim(trimEnd),
+        trim_start_sec: trimStart,
+        trim_end_sec: trimEnd,
         crop_percent: zoomVal,
         pitch_shift: pitchVal,
         fps: fpsVal,
         color_shift: true,
+        mirror: isMirror,
+        voice_filter: isVoiceFilter,
+        ambient_masking: isMasking,
+        micro_cuts: document.getElementById('studioMicroCuts')?.checked ?? true,
+        cut_interval: 60,
+        cut_duration: 1.5,
+        ambient_canvas: document.getElementById('studioAmbientCanvas')?.checked ?? true,
+        dynamic_wander: document.getElementById('studioDynamicWander')?.checked ?? true,
+        viral_hook: document.getElementById('studioViralHook')?.checked ?? true,
+        hook_duration_sec: 35,
+        song_cut_active: isSongCut,
+        song_start: songStart,
+        song_end: songEnd,
+        song_mode: songMode,
+        tail_active: t3Active,
+        tail_video: tailFile,
+        tail_trim_start: t3Trim,
+        tail_duration: t3Dur,
         hwaccel: hwaccel
       })
     });
