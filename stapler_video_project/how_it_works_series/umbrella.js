@@ -1,0 +1,21 @@
+import {T,S,M,steel,red,dark,HOT,YEL,BLU,mk,grp,floor,E,mix,box,cyl,rev,bar,V3,kf,show,fade,clampf,pipe,flow} from './kit.js';
+const PI=Math.PI,H=4,A=2.1,B=2.2,LR=4.3,N=8,D=PI/180;floor(-6.3);
+mk(cyl(.12,-4.6,4.55),steel(0xc3ccd3));mk(rev([[0,4.95],[.05,4.9],[.12,4.5],[0,4.5]]),dark());mk(cyl(.32,3.86,4.12),dark());mk(pipe([[0,-4.3,0],[0,-5.2,0],[.12,-5.65,0],[.55,-5.95,0],[1.0,-5.65,0],[1.08,-5.2,0]],.2,60),red());mk(cyl(.2,-4.6,-4.1),red());
+const run=grp(),RM=M(HOT,.2,.38);mk(rev([[.15,-.75],[.24,-.75],[.24,-.2],[.42,-.15],[.42,.1],[.24,.14],[.15,.14]]),RM,run);
+const cat=grp(),ct=mk(box(0,.2,-.16,.16,-.05,.05,.0),M(YEL,.3,.35),cat);
+const ribs=[...Array(N)].map(()=>({t:mk(new T.BufferGeometry(),steel(0x55697a)),s:bar(.05,M(YEL,.5,.35)),j:mk(new T.SphereGeometry(.09,14,10),dark())}));
+const al=t=>kf([[0,78],[2.5,78],[3.7,34],[6.2,34],[7.1,8],[7.5,8],[9.6,26],[10,26],[12.8,64],[13.4,64],[15.2,79.5],[16.6,79.5],[17.3,78],[25,78]],t)*D;
+const P=(s,a)=>{const k=E(.5,1.36,a),d=Math.max(0,s-A);return[s*Math.sin(a)-k*d*d*.05,-s*Math.cos(a)-k*d*d*.12]};
+const ns=16,nu=8,pan=[...Array(N)].map((_,i)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array((ns+1)*(nu+1)*3),3));const ix=[];for(let a=0;a<ns;a++)for(let b=0;b<nu;b++){const q=a*(nu+1)+b;ix.push(q,q+1,q+nu+1,q+1,q+nu+2,q+nu+1)}g.setIndex(ix);return mk(g,M(i%2?0xf6f1e4:0xd8402f,0,.7),grp())});
+const rain=flow(110,.045,BLU),h=n=>{const x=Math.sin(n*127.1+3)*43758.5;return x-Math.floor(x)};let last=-1;
+show({title:'How an umbrella works',dur:23,
+ cam:[[0,20,10,27,0,.2],[2.6,16,9,26,0,.2],[3.8,10,2,24,0,.2],[6.2,8,1,23.6,0,.2],[7.2,10,2,20,0,1],[9.6,8,1,19.5,0,1],[10.6,10,-4,18,0,1.6],[12.9,8,-5,17.6,0,1.6],[13.8,16,8,23,0,.9],[15.6,18,9,22.6,0,.9],[16.4,10,-3,8.5,0,2.3],[18.9,7,-3,8.2,0,2.3],[20,18,8,25,0,.2],[23,22,10,26,0,.2]],
+ steps:[[2.9,6.1,'One slider opens the whole umbrella'],[6.6,9.7,'Push the slider up the pole'],[10,13,'Its arms push all eight ribs outward'],[13.3,15.8,'The ribs pull the cloth tight into a dome'],[16.2,19.1,'A small spring catch pops out and holds the slider up'],[19.9,99,'Slide, spread, lock. Done.']],
+ labels:[[3.8,6.1,()=>[.3,run.position.y-.4,0],330,120,'Slider'],[4,6.1,()=>{const a=al(4.8),q=P(3.2,a);return[-q[0]*Math.cos(PI/8),H+q[1],q[0]*Math.sin(PI/8)]},-280,60,'Rib'],[4.3,6.1,()=>{const a=al(4.8),q=P(A,a);return[q[0]*.5*Math.cos(PI/8),(H+q[1]+run.position.y)/2,q[0]*.5*Math.sin(PI/8)]},420,-60,'Arm'],[4.6,6.1,[.1,-3.6,.1],-280,40,'Pole'],[17.4,18.9,()=>[.28,cat.position.y,.05],330,90,'Catch']],
+ arrows:[[7.2,9.6,()=>[-1.0,run.position.y-1.6,.3],()=>[-1.0,run.position.y-.3,.3]],[10.3,12.8,()=>[2.1*Math.sin(al(11.5))+.5,2.1,.5],()=>[2.1*Math.sin(al(11.5))+1.7,2.6,.5]]],
+ update(t){const a=al(t),ry=H-A*Math.cos(a)-Math.sqrt(B*B-(A*Math.sin(a))**2);run.position.y=ry;const top=H-A*Math.cos(78*D)-Math.sqrt(B*B-(A*Math.sin(78*D))**2);cat.position.y=top-.75-.17;ct.scale.x=mix(.2,1.7,E(15.2,15.5,t)*0+E(16.7,17,t)+(t<2.5?1:0));
+  ribs.forEach((r,i)=>{const f=(i+.5)*2*PI/N,c=Math.cos(f),s=Math.sin(f),at=q=>{const[x,y]=P(q,a);return V3((x+.2)*c,H+y,(x+.2)*s)};r.t.geometry.dispose();r.t.geometry=new T.TubeGeometry(new T.CatmullRomCurve3([0,.8,1.5,A,2.7,3.3,3.8,LR].map(at)),24,.045,8);const j=at(A);r.j.position.copy(j);r.s.set(V3(.36*c,ry,.36*s),j)});
+  const op=E(.14,1.2,a);pan.forEach((m,i)=>{const p=m.geometry.attributes.position;let n=0;for(let q=0;q<=ns;q++){const sq=q/ns*LR,[x,y]=P(sq,a);for(let b=0;b<=nu;b++){const u=b/nu,f=(i+.5+u)*2*PI/N,sag=Math.sin(PI*u)*(q/ns),chord=mix(1,Math.cos(PI/N)/Math.cos((u-.5)*2*PI/N),1),r=(x+.24)*chord*(1-sag*mix(.55,.03,op));p.setXYZ(n++,r*Math.cos(f),H+.06+y+sag*mix(0,.16,op)*1-0*sag,r*Math.sin(f))}}p.needsUpdate=true;m.geometry.computeVertexNormals();m.geometry.computeBoundingSphere()});
+  const o=1-.86*E(2.6,3.3,t)*(1-E(13.3,14.6,t))-.88*E(15.8,16.4,t)*(1-E(19,19.8,t));for(const m of pan)fade(m.parent,o);
+  const R=E(14,14.8,t)*(1-E(15.6,16.1,t))+E(19.8,20.6,t)+(1-E(2,2.5,t));rain.set((u,i)=>{const g=h(i)*2*PI,rr=6*Math.sqrt(h(i+200)),dome=rr<4.0?H+.15-.2*rr-.055*rr*rr:-6.2;return V3(rr*Math.cos(g),mix(9,dome,u),rr*Math.sin(g))},t*1.1,clampf(R))},
+ events:[[2.6,'slide',1],[6.4,'slide',.8],[7.5,'slide',2.1],[10,'slide',2.8],[13.5,'slide',1.6],[15.1,'clunk'],[16.8,'click'],[17.3,'clunk'],[14,'air',2],[19.9,'air',3]]});

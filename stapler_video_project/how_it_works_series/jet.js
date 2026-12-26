@@ -1,0 +1,26 @@
+import {T,S,M,steel,red,dark,HOT,YEL,BLU,mk,grp,floor,E,mix,box,rev,cyl,cylX,V3,kf,show,flow,fade,mixCol,win,poly,ex,clampf} from './kit.js';
+// axis = x. Air goes from left to right. Cut at z = 0.
+const PI=Math.PI,rx=g=>g.rotateZ(-PI/2);floor(-3.6);
+const NAC=[[2.35,-5.4],[2.55,-5.55],[2.8,-5.2],[2.9,-3.5],[2.7,0],[2.2,3.2],[2.12,3.2],[2.5,0],[2.55,-3.5],[2.42,-5]],CORE=[[1.75,-3],[1.86,-3.05],[1.72,-1],[1.95,.2],[1.95,1.6],[1.75,2.6],[1.15,4.8],[1.07,4.8],[1.6,2.6],[1.8,1.5],[1.8,.3],[1.5,-1]];
+mk(rx(rev(NAC,'back')),steel(0xb4bec6));mk(rx(rev(CORE,'back')),steel(0x8f9ca7));const front=grp();mk(rx(rev(NAC,'front')),red(),front);mk(rx(rev(CORE,'front')),steel(0x8f9ca7),front);
+mk(box(-2.2,1.2,2.65,3.6,-.35,.35,.08),dark());mk(box(-3.4,2.4,3.5,3.8,-2,2,.1),M(BLU,.35,.35));mk(box(3.4,3.8,-3.6,3.8,-3,-2.6,.05),dark()).visible=false;
+const rot=grp();mk(rx(rev([[0,-5.2],[.35,-5],[.62,-4.5],[.72,-4],[.72,-3.6],[0,-3.6]])),M(0xffffff,.1,.4),rot);{const c=[];for(let i=0;i<30;i++){const a=i/29*2.2*PI,x=mix(-5.12,-4.2,i/29),q=mix(.2,.7,i/29);c.push(V3(x,q*Math.cos(a),q*Math.sin(a)))}mk(new T.TubeGeometry(new T.CatmullRomCurve3(c),60,.045,8),dark(),rot)}
+mk(rx(rev([[0,-3.7],[.5,-3.7],[.75,-2.8],[1.1,-.9],[1.05,0],[.55,.4],[.55,1.6],[.8,1.8],[.8,3],[.1,4.2],[0,4.2]])),steel(0x6f7d88),rot);
+function blades(x,r0,r1,n,w,tw,mat){const g=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mat,n),m=new T.Matrix4,q=new T.Quaternion,q2=new T.Quaternion;for(let i=0;i<n;i++){const a=i*2*PI/n;q.setFromAxisAngle(V3(1,0,0),a);q2.setFromAxisAngle(V3(0,1,0),tw);m.compose(V3(x,(r0+r1)/2*Math.cos(a),(r0+r1)/2*Math.sin(a)),q.clone().multiply(q2),V3(w,r1-r0,.05));g.setMatrixAt(i,m)}g.castShadow=true;g.receiveShadow=true;rot.add(g)}
+blades(-4,.6,2.38,20,.75,.75,M(0xdfe5e9,.7,.3));for(let i=0;i<6;i++){const x=-2.75+i*.42,h=mix(.8,1.08,i/5),o=mix(1.68,1.5,i/5);blades(x,h-.05,o,30,.24,.7,M(0x4f9fd8,.5,.35))}for(let i=0;i<3;i++)blades(2.0+i*.42,.75,mix(1.68,1.5,i/2),30,.26,-.7,M(YEL,.6,.35));
+// combustion chamber
+const can=M(0xc3ccd3,.7,.35);for(const s of[-1,1]){mk(box(.35,1.5,s>0?1.62:-1.7,s>0?1.7:-1.62,-.55,0,.0),can);mk(box(.35,1.5,s>0?.72:-.8,s>0?.8:-.72,-.55,0,.0),can);mk(box(.2,.45,s*1.17-.1,s*1.17+.1,-.3,.0,.02),dark());mk(cyl(.06,0,.95).translate(.32,s>0?1.25:-2.2,-.1),M(YEL,.4,.4))}
+const fl=[];for(const s of[-1,1])for(let i=0;i<3;i++){const f=mk(new T.SphereGeometry(1,20,14),new T.MeshBasicMaterial({color:[0xff5a1f,0xffa62b,0xfff0a0][i],transparent:true,opacity:.85,depthWrite:false}));f.castShadow=false;f.userData={s,i};f.renderOrder=i;fl.push(f)}const gl=new T.PointLight(0xff7a1a,0,8);gl.position.set(1,0,1.6);S.add(gl);
+const fc=flow(110,.06),fb=flow(70,.06,0x3d8fd6),h=n=>{const x=Math.sin(n*127.1+3)*43758.5;return x-Math.floor(x)};
+const ch=(x,k)=>{const P=[[-7,.4,2.1],[-4.6,.75,1.7],[-3,.8,1.62],[-.7,1.12,1.45],[.3,.85,1.6],[1.5,.85,1.6],[1.9,.85,1.55],[3.2,.8,1.4],[4.8,.12,.95],[8.5,.1,1.3]];for(let i=0;i<P.length-1;i++)if(x<=P[i+1][0]){const u=(x-P[i][0])/(P[i+1][0]-P[i][0]);return mix(mix(P[i][1],P[i+1][1],u),mix(P[i][2],P[i+1][2],u),k)}return 1};
+const by=(x,k)=>mix(mix(1.95,2.05,clampf((x+5)/5)),mix(2.35,2.45,clampf((x+5)/3))-.3*clampf(x/4),k);
+show({title:'How a jet engine works',dur:23.5,
+ cam:[[0,-30,12,27,0,.3],[2.6,-24,11,26,0,.3],[3.8,-6,8,24,0,-.1],[6.2,-4,8,23.6,0,-.1],[7.2,-22,8,15,-4,0],[9.4,-18,8,14.6,-3.8,0],[10.3,-4,7,11,-1.6,0],[12.6,-1,7,10.7,-1.5,0],[13.4,2,7,12,1,.2],[15.6,4,7,11.7,1.1,.2],[16.4,10,7,12,2.4,0],[18.8,12,7,12,2.6,0],[20,-14,10,26,.6,.2],[23.5,-24,11,26,.4,.2]],
+ steps:[[2.9,6.1,'Air goes in at the front and shoots out much faster at the back'],[6.6,9.5,'Suck: the big fan pulls in air'],[9.9,12.7,'Squeeze: small spinning blades pack the air tight'],[13,15.7,'Bang: fuel burns, and the hot gas expands'],[16.1,18.9,'Blow: hot gas spins the turbine, which drives the fan'],[19.9,99,'Gas shoots back, and the plane goes forward. Done.']],
+ labels:[[3.8,6.1,[-4,1.6,.2],-280,-190,'Fan'],[4.1,6.1,[-1.7,-1.3,.1],-230,230,'Compressor'],[4.4,6.1,[1,1.2,.1],160,-330,'Burner'],[4.7,6.1,[2.4,-1.2,.2],280,190,'Turbine'],[13.3,15.6,[.32,2.05,-.1],-260,-60,'Fuel'],[16.6,18.8,[1.2,0,.5],-330,190,'Shaft to the fan']],
+ arrows:[[6.8,9.4,[-8,0,.5],[-6.4,0,.5],'#3d8fd6'],[16.4,18.8,[4.9,0,.5],[6.6,0,.5]],[20.4,23.4,[5.2,0,.5],[7.4,0,.5]],[20.4,23.4,[-6.3,0,.5],[-8.3,0,.5],'#d8402f']],
+ update(t){rot.rotation.x=t*5.5;const o=E(2.7,3.4,t)*(1-E(19.2,20,t));fade(front,1-o);const k=mix(.0,1,E(3,3.6,t))*(1-E(20,20.6,t)*0);
+  fc.set((u,i)=>{const x=u<.62?-7+u/.62*8.3:1.3+(u-.62)/.38*7.2,a=PI+(h(i)*PI)+t*.0,r=ch(x,h(i+300));return V3(x,r*Math.sin(h(i)*PI*2)*1,-Math.abs(r*Math.cos(h(i)*PI*2))*.55+.0)},t*.24,k,(u)=>u<.55?mixCol(0x3d8fd6,0x7a4fc0,clampf((u-.3)/.25)):mixCol(0xff5a1f,0xffb04a,clampf((u-.6)/.4)));
+  fb.set((u,i)=>{const x=-6.4+u*13,a=h(i+50)*2*PI,r=by(x,h(i+700));return V3(x,r*Math.sin(a),-Math.abs(r*Math.cos(a))*.6)},t*.3,k);
+  for(const f of fl){const{s,i}=f.userData,w=[.62,.45,.28][i]*(1+.08*Math.sin(t*37+i+s));f.scale.set(w,[.3,.2,.11][i],.24);f.position.set(.55+w*.75,s*1.2,-.12+i*.03);f.visible=o>.4}gl.intensity=o*(14+4*Math.sin(t*31))},
+ events:[[0,'whir',23.5],[3,'hum',19,170],[6.7,'air',2.5],[10,'rise',2.4],[13.1,'boom'],[16.2,'air',2.6],[20,'air',3]]});

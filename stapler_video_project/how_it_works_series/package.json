@@ -1,0 +1,1 @@
+{"name":"how-it-works-series","private":true,"scripts":{"build":"esbuild main.js --bundle --minify --outfile=b.js"},"dependencies":{"three":"^0.188.0","esbuild":"*"}}

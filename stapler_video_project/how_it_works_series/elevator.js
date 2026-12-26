@@ -1,0 +1,23 @@
+import {T,S,M,steel,red,dark,HOT,YEL,BLU,mk,grp,floor,E,mix,box,ring,cyl,cylZ,bar,V3,kf,show,fade,clampf,decal,clear} from './kit.js';
+const PI=Math.PI,SY=8.4,R=1.5,F=[-4,-.4,3.2];floor(-5.4);
+mk(box(-4.6,5.2,-5.4,-4.9,-2,1.6,.05),dark());mk(box(-4.6,5.2,-4.9,10.6,-2.2,-2,.03),M(0xcdd6dc,0,.9));mk(box(-2.2,4.4,SY-1.95,SY-1.7,-1.9,-.75,.03),dark());
+F.forEach((y,i)=>{mk(box(-4.6,-1.75,y-.3,y,-2,1.3,.03),M(0x9aa7b1,.1,.7));const p=grp();p.position.set(-3.3,y+1.5,-1.95);mk(box(-.55,.55,-1.5,.2,-.02,.05,.02),M(0x6f7d88,.2,.6),p);const d=decal(String(i+1),.9,.9,'#d8402f',420);d.position.set(-3.3,y+2.15,-1.9);S.add(d)});
+const rail=[-1.45,1.45].map(x=>mk(box(x-.09,x+.09,-4.9,SY-1.9,-.14,.14,.01),steel(0x7d8b96)));for(const x of[2.25,3.75])mk(box(x-.06,x+.06,-4.9,SY-1.9,-.14,.14,.01),steel(0x7d8b96));
+// top wheel and motor
+const sh=grp();sh.position.set(1.5,SY,0);mk(ring(1.1,R,-.22,.22,.04),red(),sh);mk(ring(0,.38,-.25,.25,.03),red(),sh);for(let i=0;i<5;i++){const s=mk(box(.3,1.2,-.13,.13,-.12,.12,.02),red(),sh);s.rotation.z=i*PI*.4}mk(cylZ(.16,-1.6,.32).translate(1.5,SY,0),steel());mk(cylZ(1.0,-1.9,-.55).translate(1.5,SY,0),dark());for(let i=0;i<9;i++)mk(ring(.95,1.08,-1.85+i*.14,-1.79+i*.14,0).translate(1.5,SY,0),steel(0x55697a));
+mk(box(.9,2.1,SY-1.75,SY-.9,-1.8,-.65,.03),dark());
+const RM=()=>M(0x8a5a3b,0,.8),rp=[-.1,.1].map(z=>[bar(.045,RM()),bar(.045,RM()),z]);for(const z of[-.1,.1])mk(new T.TorusGeometry(R+.03,.045,8,60,PI).translate(1.5,SY,z),RM());
+// cabin
+const car=grp();mk(box(-1.25,1.25,-.12,.05,-1,.9,.03),red(),car);mk(box(-1.25,1.25,2.6,2.78,-1,.9,.03),red(),car);for(const x of[-1.25,1.13])mk(box(x,x+.12,0,2.65,-1,.9,.02),red(),car);mk(box(-1.2,1.2,0,2.6,-1,-.92,0),M(0xf2ead8,0,.8),car);const gl=mk(box(-1.15,1.15,.05,2.6,.8,.84,0),clear(0xbfdcea,.22),car);gl.castShadow=false;mk(box(-.25,.25,2.75,3.0,-.25,.25,.03),dark(),car);
+for(const[x,c,s]of[[-.5,BLU,1],[.4,YEL,.86]]){const p=grp(car);p.position.set(x,.05,-.1);p.scale.setScalar(s);mk(cyl(.3,0,1.15,.2),M(c,0,.6),p);mk(new T.SphereGeometry(.27,26,20).translate(0,1.45,0),M(0xe9b48c,0,.6),p)}
+// safety jaws under the cabin
+const jaws=[-1,1].map(s=>{const hs=mk(box(s*1.45-.42,s*1.45+.42,-.72,-.14,-.3,-.16,.02),dark(),car);const a=[-1,1].map(q=>mk(box(-.09,.09,-.62,-.2,-.14,.24,.02),M(HOT,.2,.4),car));return{s,a}});mk(box(-1.1,1.1,-.5,-.3,-.25,.1,.03),dark(),car);
+const cw=grp();mk(box(2.42,3.58,0,2.5,-.3,.3,.04),dark(),cw);for(let i=0;i<6;i++)mk(box(2.5,3.5,.12+i*.38,.44+i*.38,-.36,.36,.03),steel(0x9aa7b1),cw);mk(box(2.85,3.15,2.5,2.75,-.15,.15,.02),steel(),cw);
+const Y=t=>{if(t>=16.7&&t<20.3){const u=t-16.7;return u<.85?3.2-3.1*u*u*1.15:mix(3.2-3.1*.7225*1.15,.35,E(0,.25,u-.85)*.999)}return kf([[0,-4],[2.8,-.4],[3.4,-.4],[5.9,-4],[6.7,-4],[9.6,-.4],[10.1,-.4],[12.9,3.2],[13.6,3.2],[14.8,1.2],[16.1,3.2],[16.7,3.2]].concat(t>=20.3?[[20.3,.35],[22.4,-.4]].map(q=>q):[]).filter(q=>t<20.3||q[0]>=20.3),t)};
+show({title:'How an elevator works',dur:23.5,
+ cam:[[0,-20,7,43,0,3.2],[2.6,-16,6,42,0,3.2],[3.8,-7,4,34,.4,2.2],[6.2,-5,4,33.5,.4,2.2],[7.2,-14,5,14,1.2,7.6],[9.7,-10,5,13.6,1.2,7.6],[10.6,-6,4,33,.6,2.2],[15.9,-3,4,32.4,.6,2.2],[16.6,-10,4,13,.2,1.2],[17.6,-9,4,10,.2,.7],[19.2,-7,4,9.6,.2,.7],[20.4,-12,6,34.5,.2,2.3],[23.5,-18,7,36,.2,2.3]],
+ steps:[[2.9,6.1,'A cabin and a heavy weight hang on the same ropes'],[6.6,9.7,'A motor turns the top wheel, and it pulls the ropes'],[10.1,13,'The cabin goes up while the weight comes down'],[13.3,16,'They balance each other, so the motor needs little power'],[16.4,19.3,'Falling too fast? Jaws grip the rails and stop the cabin'],[20.1,99,'Pull, balance, grip. Done.']],
+ labels:[[3.8,6.1,()=>[-1.2,car.position.y+1.8,.9],-280,-90,'Cabin'],[4.1,6.1,()=>[3.6,cw.position.y+1.2,.3],230,-60,'Balance weight'],[4.4,6.1,[2.6,SY+.9,.2],280,50,'Top wheel'],[4.7,6.1,[1.45,1.2,.2],420,190,'Rails'],[7.2,9.6,[1.9,SY-.2,-1.4],420,-190,'Motor'],[17.7,19.2,()=>[1.65,car.position.y-.4,.25],250,150,'Jaws'],[17.9,19.2,[1.45,-1.1,.15],-330,-20,'Rail']],
+ arrows:[[10.3,12.8,()=>[-2.2,car.position.y+.6,1.2],()=>[-2.2,car.position.y+2.2,1.2]],[10.3,12.8,()=>[4.3,cw.position.y+2.1,.6],()=>[4.3,cw.position.y+.5,.6],'#3d8fd6'],[16.7,17.5,()=>[-2.0,car.position.y+1.8,1.2],()=>[-2.0,car.position.y+.6,1.2],'#d8402f']],
+ update(t){const y=Y(t);car.position.y=y;cw.position.y=-.8-y;sh.rotation.z=-y/R;for(const[a,b,z]of rp){a.set(V3(0,y+2.95,z),V3(0,SY,z));b.set(V3(3,-.8-y+2.7,z),V3(3,SY,z))}const j=E(17.35,17.6,t)*(1-E(19.6,20.1,t));for(const{s,a}of jaws)a.forEach((m,i)=>m.position.x=s*1.45+(i?1:-1)*mix(.3,.18,j))},
+ events:[[.2,'motor',2.5],[3.4,'motor',2.5],[6.7,'motor',2.9],[10.1,'motor',2.8],[13.6,'motor',2.5],[16.7,'rise',.8],[17.45,'screech',.7],[18,'clunk'],[20.3,'motor',2],[2.8,'ding'],[22.4,'ding']]});

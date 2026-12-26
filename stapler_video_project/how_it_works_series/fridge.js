@@ -1,0 +1,30 @@
+import {T,S,M,steel,red,dark,HOT,YEL,BLU,mk,grp,floor,E,mix,box,rev,cyl,V3,show,flow,fade,mixCol,clampf,spring,setSpring,clear} from './kit.js';
+// left: cold cupboard. right: the hot parts that normally sit behind it
+const PI=Math.PI;floor(-4.1);const w=()=>M(0xeef2f4,.05,.4);
+mk(box(-4.6,1.9,-4,4.4,-1.5,-1.3,.03),w());mk(box(-4.6,-4.3,-4,4.4,-1.5,1.3,.03),w());mk(box(1.6,1.9,-4,-1.7,-1.5,1.3,.03),w());mk(box(1.6,1.9,-.4,4.4,-1.5,1.3,.03),w());mk(box(1.6,1.9,-1.75,-.35,-1.5,-.15,.0),w());mk(box(-4.6,1.9,4.1,4.4,-1.5,1.3,.03),w());mk(box(-4.6,1.9,-4,-3.7,-1.5,1.3,.03),w());for(const y of[-1.3])mk(box(-4.3,1.6,y-.08,y,-1.3,1.1,.01),clear(0x9fd0ea,.5));
+const door=grp();mk(box(-4.6,1.9,-4,4.4,1.35,1.75,.12),red(),door);mk(box(1.1,1.35,-.4,2.4,1.75,2.05,.06),steel(0xc3ccd3),door);mk(box(-4.4,1.7,2.95,3.0,1.74,1.77,0),dark(),door);
+mk(box(1.9,5.9,-4.1,-3.8,-1.5,1.3,.04),dark());mk(box(2.4,5.8,-1.5,4.0,-1.0,-.9,.01),M(0xb4bec6,.4,.6));
+// food
+{const f=grp();f.position.set(-3.3,-1.3,.1);mk(cyl(.36,0,1.2,.36),M(0x3f9e5a,0,.3),f);mk(cyl(.36,1.2,1.6,.13),M(0x3f9e5a,0,.3),f);mk(cyl(.14,1.6,1.8),M(YEL),f)}mk(new T.SphereGeometry(.42,28,20).translate(-1.9,-.88,.2),M(0xd8402f,0,.35));mk(cyl(.035,-.5,-.25).translate(-1.9,0,.2),M(0x6b4a2f));mk(box(-.9,.2,-1.3,.1,-.5,.5,.04),M(0xf6f1e4,0,.7));mk(box(-.9,.2,-.75,-.3,.5,.52,0),M(BLU));{const g=M(YEL,0,.6);mk(ex3(),g)}function ex3(){return box(-3.8,-2.2,-3.7,-2.7,-.5,.6,.1)}for(let i=0;i<3;i++)mk(new T.SphereGeometry(.36,24,18).translate(-1.2+i*.78,-3.34,.2),M(HOT,0,.6));
+// one closed pipe loop with rounded corners
+function round(p,r=.28){const o=[];p=p.map(q=>V3(...q));o.push(p[0]);for(let i=1;i<p.length-1;i++){const a=p[i-1].clone().sub(p[i]),b=p[i+1].clone().sub(p[i]),q=Math.min(r,a.length()/2,b.length()/2),A=p[i].clone().addScaledVector(a.normalize(),q),B=p[i].clone().addScaledVector(b.normalize(),q);for(let k=0;k<=6;k++){const u=k/6;o.push(A.clone().multiplyScalar((1-u)**2).addScaledVector(p[i],2*u*(1-u)).addScaledVector(B,u*u))}}o.push(p.at(-1));return o}
+const cp=[],ep=[];for(let i=0;i<6;i++){const y=3.4-i*.8;cp.push(...(i%2?[[2.9,y,-.6],[5.0,y,-.6]]:[[5.0,y,-.6],[2.9,y,-.6]]))}for(let i=0;i<5;i++){const y=.95+i*.62;ep.push(...(i%2?[[1.0,y,-.85],[-3.7,y,-.85]]:[[-3.7,y,-.85],[1.0,y,-.85]]))}
+const hot=round([[4.3,-2.2,-.2],[4.3,-1.5,-.2],[5.5,-1.5,-.2],[5.5,3.4,-.6],...cp,[5.0,-1.05,-.2],[2.9,-1.05,.3],[2.35,-1.05,.3]]),cold=round([[1.2,-1.05+.0,.3],[1.2,.3,-.4],[-3.7,.3,-.85],...ep,[1.0,3.75,-.85],[2.2,3.75,-.2],[2.2,-2.0,-.2],[2.2,-2.8,-.2],[2.9,-2.8,-.2]]);
+// expansion valve goes through the wall
+const val=[V3(2.35,-1.05,.3),V3(1.2,-1.05,.3)];
+const tb=(p,c,r=.15)=>{const m=mk(new T.TubeGeometry(new T.CatmullRomCurve3(p,false,'centripetal'),Math.min(900,p.length*8),r,14),M(c,.1,.3,{transparent:true,opacity:.42,depthWrite:false}));m.castShadow=false;return m};
+const half=Math.floor(hot.length*.6);tb(hot.slice(0,half+1),0xd8402f);tb(hot.slice(half),0xffa04a);tb(cold,0x3d8fd6);
+mk(rev([[.16,-.62],[.34,-.5],[.34,-.2],[.1,-.05],[.1,.05],[.34,.2],[.34,.5],[.16,.62]],'back').rotateX(0).rotateZ(PI/2).translate(1.8,-1.05,.3),dark());const vf=grp();mk(rev([[.16,-.62],[.34,-.5],[.34,-.2],[.1,-.05],[.1,.05],[.34,.2],[.34,.5],[.16,.62]],'front').rotateZ(PI/2).translate(1.8,-1.05,.3),M(YEL,.4,.35),vf);
+// compressor
+const CS=[[0,-3.75],[.95,-3.7],[1.3,-3.3],[1.3,-2.6],[1.0,-2.2],[0,-2.05],[0,-2.17],[.95,-2.3],[1.2,-2.65],[1.2,-3.25],[.9,-3.6],[0,-3.63]].map(p=>p);mk(rev(CS,'back').translate(3.9,0,-.2),dark());const cf=grp();mk(rev(CS,'front').translate(3.9,0,-.2),dark(),cf);
+mk(rev([[.42,-3.05],[.5,-3.05],[.5,-2.35],[.42,-2.35]],'back').translate(4.3,0,-.2),steel());const pis=grp();mk(cyl(.41,0,.2).translate(4.3,0,-.2),M(HOT,.3,.35),pis);mk(cyl(.07,-.55,0).translate(4.3,0,-.2),steel(),pis);const cr=grp();cr.position.set(4.3,-3.45,-.35);mk(cyl(.2,-.06,.06).rotateX(PI/2),steel(),cr);mk(box(3.0,3.85,-3.35,-2.55,-.8,-.25,.05),M(0xd9813f,.5,.4));
+const len=p=>{let s=0;const a=[0];for(let i=1;i<p.length;i++)a.push(s+=p[i].distanceTo(p[i-1]));return a};const all=[...hot,...cold,V3(3.6,-2.8,-.2),V3(4.3,-2.75,-.2),V3(4.3,-2.2,-.2)],cum=len(all),LT=cum.at(-1),U1=cum[hot.length-1]/LT,at=u=>{const d=u*LT;let i=1;while(i<cum.length-1&&cum[i]<d)i++;return all[i-1].clone().lerp(all[i],(d-cum[i-1])/Math.max(1e-6,cum[i]-cum[i-1]))};
+const fl=flow(130,.085);
+const wob=(t,i)=>.25*Math.sin(t*3+i);
+show({title:'How a refrigerator works',dur:23,
+ cam:[[0,-22,9,28,.4,.1],[2.6,-16,8,27,.4,.1],[3.8,-3,5,24,.6,0],[6.2,-1,5,23.6,.6,0],[7.2,6,6,10,3.8,-2.3],[9.6,4,6,9.7,3.8,-2.3],[10.5,8,5,16,4,.6],[12.8,5,5,15.6,4,.6],[13.6,-4,5,9,1.7,-.7],[15.6,-3,5,8.7,1.7,-.7],[16.5,-4,5,18,-1.2,.6],[18.9,-3,5,17.6,-1.2,.6],[20,-14,8,26.5,.5,.1],[23,-20,9,27.5,.5,.1]],
+ steps:[[2.9,6.1,'A fridge does not make cold: it carries heat outside'],[6.6,9.7,'The compressor squeezes a gas, and it gets hot'],[10,12.9,'In the outer pipes it loses heat and turns to liquid'],[13.2,15.7,'A narrow valve lets it spread out, and it turns icy cold'],[16.1,19,'The cold pipes soak up heat from the food'],[19.9,99,'Squeeze, cool, spread, chill. Done.']],
+ labels:[[3.8,6.1,[-2.2,2.2,-.7],-330,-190,'Cold pipes'],[4.1,6.1,[5.0,2.4,-.5],160,-240,'Hot pipes'],[4.4,6.1,[4.6,-2.6,.6],210,60,'Compressor'],[4.7,6.1,[1.8,-1.05,.5],-330,150,'Valve'],[10.6,12.8,[5.6,.4,-.3],190,-90,'Heat goes out'],[13.8,15.6,[1.8,-1.05,.3],-30,-300,'Narrow hole']],
+ arrows:[[10.4,12.8,[6.0,2.2,0],[7.1,2.7,0]],[10.4,12.8,[6.0,-.4,0],[7.1,-.1,0]],[16.5,18.9,()=>[-3.0,.4,.8],()=>[-3.0,1.4,.4]],[16.5,18.9,()=>[-1.2,.1,.8],()=>[-1.2,1.1,.4]],[16.5,18.9,()=>[.4,.4,.8],()=>[.4,1.4,.4]]],
+ update(t){const a=t*9;pis.position.y=-2.82+.2*Math.sin(a);cr.rotation.z=a;const o=E(2.7,3.4,t)*(1-E(19.3,20.1,t));fade(door,1-o);fade(cf,1-o);fade(vf,1-o);fl.set(u=>at(u),t*.045,1,u=>u<U1?mixCol(0xe0301a,0xffa040,clampf(u/U1*1.25-.1)):mixCol(0x1f7fe0,0x9ad4f5,clampf((u-U1)/(1-U1)*1.1)))},
+ events:[[0,'hum',23,95],[6.7,'motor',3],[10.1,'air',2.6],[13.3,'air',2.2],[16.2,'slide',2.6]]});

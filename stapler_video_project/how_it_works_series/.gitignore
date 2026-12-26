@@ -1,0 +1,7 @@
+node_modules/
+b_*.js
+*.wav
+test_*.jpg
+part_*.mp4
+*.mp4
+__pycache__/
